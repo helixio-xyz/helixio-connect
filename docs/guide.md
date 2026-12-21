@@ -12,7 +12,13 @@ Helixio Connect is the market data link for [Helixio](https://github.com/helixio
 
 Use Python 3.12 or later on Windows, macOS or Linux. The base package requires helixio 0.2.0 or later.
 
-For the published release, run `python -m pip install helixio-connect==0.2.0`. For a source installation, run the following commands from the root of your checkout. pip fetches Helixio from PyPI automatically.
+To install or upgrade to the latest stable release from PyPI, run
+
+```sh
+python -m pip install --upgrade helixio-connect
+```
+
+pip installs Helixio automatically. To install Connect from source, run these commands from the root of your checkout.
 
 ```sh
 python -m pip install .
@@ -94,7 +100,13 @@ no fixing history. For an HTTP provider, use the
 
 ### Requirements
 
-Direct requests require authorized Bloomberg access, a signed-in Terminal on the same Windows workstation and 64-bit Python. For the PyPI release, run `python -m pip install "helixio-connect[bloomberg]==0.2.0"`. From this checkout, install the optional [xbbg](https://github.com/alpha-xone/xbbg) dependency with
+Direct requests require authorized Bloomberg access, a signed-in Terminal on the same Windows workstation and 64-bit Python. To install or upgrade to the latest stable release with the optional [xbbg](https://github.com/alpha-xone/xbbg) dependency, run
+
+```sh
+python -m pip install --upgrade "helixio-connect[bloomberg]"
+```
+
+From a source checkout, run
 
 ```sh
 python -m pip install ".[bloomberg]"

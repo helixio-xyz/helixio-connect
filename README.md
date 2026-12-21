@@ -6,10 +6,10 @@ Open source · Apache 2.0
 
 ## Install
 
-Use Python 3.12 or later. To install the 0.2.0 release from PyPI, run
+Use Python 3.12 or later. To install or upgrade to the latest stable release from PyPI, run
 
 ```sh
-python -m pip install helixio-connect==0.2.0
+python -m pip install --upgrade helixio-connect
 ```
 
 From a source checkout, run `python -m pip install .` instead. Both commands install [Helixio](https://pypi.org/project/helixio/) automatically. The synthetic and custom API sources work with the base package.
