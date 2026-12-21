@@ -2,7 +2,7 @@
 
 Open source · Apache 2.0
 
-**Your market data, your choice of provider.** Connect supplies [Helixio](https://github.com/helixio-xyz/helixio) with quotes, fixings and security details for fixed income analytics. Start with synthetic data, connect your own API or use a Bloomberg Terminal.
+**Your market data, your choice of provider.** Connect supplies the [Helixio](https://github.com/helixio-xyz/helixio) quantitative fixed income library with quotes, fixings and security details for fixed income analytics. Start with synthetic data, connect your own API or use a Bloomberg Terminal.
 
 ## Install
 

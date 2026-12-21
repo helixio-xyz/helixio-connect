@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "helixio-connect"
-description = "Market data for Helixio. Fetch quotes, fixings and security details from your own API or Bloomberg, or generate synthetic data offline."
+description = "Fetch quotes, fixings and security details from your own API or Bloomberg, or generate synthetic data for offline testing."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE.md", "NOTICE.txt", "DISCLAIMER.md"]
