@@ -1,0 +1,79 @@
+# Rate-index fixings
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# scale turns Bloomberg's number into helixio's: 0.01 for a percent quote.
+#
+# The G10 indices come first, then the overnight indices of the
+# emerging-market curves in curves/ois.toml.
+
+[fixing]
+# The indices the shipped curves are built on.
+"USD-SOFR" = { security = "SOFRRATE Index", scale = 0.01 }
+"EUR-ESTR" = { security = "ESTRON Index", scale = 0.01 }
+"EUR-EURIBOR-3M" = { security = "EUR003M Index", scale = 0.01 }
+"GBP-SONIA" = { security = "SONIO/N Index", scale = 0.01 }
+
+# The other G10 rate indices helixio registers.
+"USD-EFFR" = { security = "FEDL01 Index", scale = 0.01 }
+"USD-SOFR-TERM-3M" = { security = "TSFR3M Index", scale = 0.01 }
+"EUR-EURIBOR-1M" = { security = "EUR001M Index", scale = 0.01 }
+"EUR-EURIBOR-6M" = { security = "EUR006M Index", scale = 0.01 }
+"JPY-TONA" = { security = "MUTKCALM Index", scale = 0.01 }
+"JPY-TIBOR-6M" = { security = "TI0006M Index", scale = 0.01 }
+# The 18:00 fixing. SSARON Index is the intraday value.
+"CHF-SARON" = { security = "SRFXON3 Index", scale = 0.01 }
+"CAD-CORRA" = { security = "CAONREPO Index", scale = 0.01 }
+"AUD-AONIA" = { security = "RBACOR Index", scale = 0.01 }
+"AUD-BBSW-6M" = { security = "BBSW6M Index", scale = 0.01 }
+"SEK-SWESTR" = { security = "SWESTR Index", scale = 0.01 }
+"SEK-STIBOR-3M" = { security = "STIB3M Index", scale = 0.01 }
+"NOK-NOWA" = { security = "NOWA Index", scale = 0.01 }
+# No NZD-NZIONA: Bloomberg carries no NZIONA print, only fallback rates
+# compounded from it (XNZIONA1 Index and on) and the official cash rate
+# (NZOCR Index), which is not the same series.
+
+# The overnight indices the emerging-market swaps-only curves telescope on,
+# each the index's official print.
+"DKK-DESTR" = { security = "DESTR Index", scale = 0.01 }
+"ZAR-ZARONIA" = { security = "ZARONIA Index", scale = 0.01 }
+"ILS-SHIR" = { security = "SHIRON Index", scale = 0.01 }
+# SORA as MAS publishes it. SORAINDX Index is the compounded index.
+"SGD-SORA" = { security = "SIBCSORA Index", scale = 0.01 }
+"THB-THOR" = { security = "TTHORON Index", scale = 0.01 }
+# FBIL's overnight MIBOR. MBORON and CCILMBOR Index are other series.
+"INR-MIBOR" = { security = "IN00O/N Index", scale = 0.01 }
+# Borsa Istanbul's TLREF. BISTREFK Index is the participation rate, TLREFK.
+"TRY-TLREF" = { security = "BISTTREF Index", scale = 0.01 }
+
+# KRW: KOFR, the index helixio's KRW curve telescopes on, and the 91-day CD
+# rate its NDS strip projects.
+"KRW-KOFR" = { security = "KRFRRATE Index", scale = 0.01 }
+"KRW-CD-3M" = { security = "KWCDC Index", scale = 0.01 }
+
+# HKD: 3M HIBOR, the index the HKD swap strip floats on.
+"HKD-HIBOR-3M" = { security = "HIHD03M Index", scale = 0.01 }
+
+# ZAR: 3M JIBAR, the index the ZAR swap strip floats on.
+"ZAR-JIBAR-3M" = { security = "JIBA3M Index", scale = 0.01 }
+
+# CNH: the TMA's 3M CNH HIBOR, the index the CNH swap strip floats on.
+"CNH-HIBOR-3M" = { security = "HICNH3M Index", scale = 0.01 }
+
+# The fixings of the NDS strips in curves/nds.toml no shipped recipe reads.
+# CNY: the CFETS 7-day repo fixing, FR007.
+"CNY-FR007-1W" = { security = "CNRR007 Index", scale = 0.01 }
+# TWD: 3M TAIBOR.
+"TWD-TAIBOR-3M" = { security = "TAIBOR3M Index", scale = 0.01 }
+# BRL: the CDI overnight rate B3 publishes, annualised on 252 business days.
+"BRL-CDI" = { security = "BZDIOVRA Index", scale = 0.01 }
+# CLP: the central bank's interbank chamber rate, the ICP's daily rate.
+"CLP-ICP" = { security = "CLICP Index", scale = 0.01 }
+# COP: the overnight IBR.
+"COP-IBR" = { security = "COOVIBR Index", scale = 0.01 }
+# MYR: 3M KLIBOR, the rate its NDS floats on.
+"MYR-KLIBOR-3M" = { security = "KLIB3M Index", scale = 0.01 }
+
+# The 3M term rates of the CNY and SAR swap strips.
+"CNY-SHIBOR-3M" = { security = "SHIF3M Index", scale = 0.01 }
+"SAR-SAIBOR-3M" = { security = "SAIB3M Index", scale = 0.01 }

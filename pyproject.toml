@@ -1,0 +1,113 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "helixio-connect"
+description = "Market data for Helixio. Fetch quotes, fixings and security details from your own API or Bloomberg, or generate synthetic data offline."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE.md", "NOTICE.txt", "DISCLAIMER.md"]
+authors = [{ name = "helixio-xyz" }]
+maintainers = [{ name = "helixio.xyz", email = "info@helixio.xyz" }]
+requires-python = ">=3.12"
+dynamic = ["version"]
+dependencies = [
+    "helixio>=0.2.0",
+]
+keywords = [
+    "helixio",
+    "market-data",
+    "bloomberg",
+    "quantitative-finance",
+    "derivatives",
+    "fixed-income",
+    "interest-rate-curves",
+    "fx",
+    "credit",
+    "bonds",
+    "swaps",
+    "pricing",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Office/Business :: Financial",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://helixio.xyz"
+Repository = "https://github.com/helixio-xyz/helixio-connect"
+Documentation = "https://helixio.xyz/docs/"
+Issues = "https://github.com/helixio-xyz/helixio-connect/issues"
+
+[project.scripts]
+helixio-connect = "helixio_connect.__main__:main"
+
+[project.optional-dependencies]
+# Only live Terminal access requires xbbg.
+bloomberg = ["xbbg>=1,<2"]
+dev = ["hatchling>=1.25", "pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+
+[tool.hatch.version]
+path = "helixio_connect/__init__.py"
+
+[tool.hatch.build]
+include = [
+    "/helixio_connect/*.py",
+    "/helixio_connect/py.typed",
+    "/helixio_connect/bloomberg/*.py",
+    "/helixio_connect/customapi/*.py",
+    "/helixio_connect/bloomberg/mappings/**/*.toml",
+    "/helixio_connect/bloomberg/profiles/*.toml",
+]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/pyproject.toml", "/README.md", "/LICENSE.md", "/NOTICE.txt", "/DISCLAIMER.md",
+    "/helixio_connect/*.py",
+    "/helixio_connect/py.typed",
+    "/helixio_connect/bloomberg/*.py",
+    "/helixio_connect/customapi/*.py",
+    "/helixio_connect/bloomberg/mappings/**/*.toml",
+    "/helixio_connect/bloomberg/profiles/*.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "live: needs a logged-in Bloomberg Terminal; skipped unless HELIXIO_CONNECT_LIVE=1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["helixio_connect"]
+strict = true
+
+[[tool.mypy.overrides]]
+# xbbg is an optional extra and may not be installed where the code is checked.
+module = ["xbbg", "xbbg.*"]
+ignore_missing_imports = true

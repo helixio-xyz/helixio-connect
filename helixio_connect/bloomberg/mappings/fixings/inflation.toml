@@ -1,0 +1,26 @@
+# Inflation index prints
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# Each print is the index level as published, not seasonally adjusted, so its
+# scale is 1. helixio keys a print by the first of its reference month and
+# Bloomberg dates it within that month, so the source matches these series by
+# month, not by day.
+
+[fixing]
+# US CPI for all urban consumers, the index TIPS accrue on.
+"US-CPI-U" = { security = "CPURNSA Index", scale = 1 }
+# UK RPI, all items, the index of the older index-linked gilts.
+"UK-RPI" = { security = "UKRPI Index", scale = 1 }
+# Euro-area HICP excluding tobacco, the index of the euro inflation swaps.
+"EUR-HICPXT" = { security = "CPTFEMU Index", scale = 1 }
+# French CPI excluding tobacco, the index OATi accrue on.
+"FR-CPI" = { security = "FRCPXTOB Index", scale = 1 }
+# Italian FOI excluding tobacco, the index BTP Italia accrue on.
+"IT-FOI" = { security = "ITCPIUNR Index", scale = 1 }
+# Polish CPI as an index level, the index Polish linkers accrue on.
+"PL-CPI" = { security = "POCPILB Index", scale = 1 }
+# South African CPI, the index South African linkers accrue on.
+"ZA-CPI" = { security = "SACPI Index", scale = 1 }
+# Turkish CPI, the index Turkish CPI-linked bonds accrue on.
+"TR-CPI" = { security = "TUCPI Index", scale = 1 }

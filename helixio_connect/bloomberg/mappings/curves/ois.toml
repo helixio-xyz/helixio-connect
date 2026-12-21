@@ -1,0 +1,509 @@
+# OIS strips: overnight-index swap quotes, one strip per template
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# scale turns Bloomberg's number into helixio's: 0.01 for a percent quote.
+
+# Every OIS strip is quoted in percent.
+# Stated once for the family; a strip may state its own, and an overlay may
+# restate the default.
+[defaults."OIS"]
+scale = 0.01
+
+# --- USD, EUR and GBP: the swaps segment of a four-instrument curve ----------
+#
+# Each of these strips starts at 4Y: the deposit, the central bank's meetings
+# and the futures cover the curve before it. See deposits.toml, meetings.toml
+# and futures.toml.
+[strip."USD-SOFR-OIS".pillars]
+4Y = "USOSFR4 Curncy"
+5Y = "USOSFR5 Curncy"
+6Y = "USOSFR6 Curncy"
+7Y = "USOSFR7 Curncy"
+8Y = "USOSFR8 Curncy"
+9Y = "USOSFR9 Curncy"
+10Y = "USOSFR10 Curncy"
+11Y = "USOSFR11 Curncy"
+12Y = "USOSFR12 Curncy"
+15Y = "USOSFR15 Curncy"
+20Y = "USOSFR20 Curncy"
+25Y = "USOSFR25 Curncy"
+30Y = "USOSFR30 Curncy"
+35Y = "USOSFR35 Curncy"
+40Y = "USOSFR40 Curncy"
+45Y = "USOSFR45 Curncy"
+50Y = "USOSFR50 Curncy"
+
+[strip."EUR-ESTR-OIS".pillars]
+4Y = "EESWE4 Curncy"
+5Y = "EESWE5 Curncy"
+6Y = "EESWE6 Curncy"
+7Y = "EESWE7 Curncy"
+8Y = "EESWE8 Curncy"
+9Y = "EESWE9 Curncy"
+10Y = "EESWE10 Curncy"
+11Y = "EESWE11 Curncy"
+12Y = "EESWE12 Curncy"
+15Y = "EESWE15 Curncy"
+20Y = "EESWE20 Curncy"
+25Y = "EESWE25 Curncy"
+30Y = "EESWE30 Curncy"
+35Y = "EESWE35 Curncy"
+40Y = "EESWE40 Curncy"
+45Y = "EESWE45 Curncy"
+50Y = "EESWE50 Curncy"
+
+# The GBP strip omits 45Y.
+[strip."GBP-SONIA-OIS".pillars]
+4Y = "BPSWS4 Curncy"
+5Y = "BPSWS5 Curncy"
+6Y = "BPSWS6 Curncy"
+7Y = "BPSWS7 Curncy"
+8Y = "BPSWS8 Curncy"
+9Y = "BPSWS9 Curncy"
+10Y = "BPSWS10 Curncy"
+11Y = "BPSWS11 Curncy"
+12Y = "BPSWS12 Curncy"
+15Y = "BPSWS15 Curncy"
+20Y = "BPSWS20 Curncy"
+25Y = "BPSWS25 Curncy"
+30Y = "BPSWS30 Curncy"
+35Y = "BPSWS35 Curncy"
+40Y = "BPSWS40 Curncy"
+50Y = "BPSWS50 Curncy"
+
+# --- USD Fed funds: a strip no shipped recipe reads ---------------------------
+#
+# The effective Fed funds OIS, for a recipe of your own (a Fed funds
+# projection, or a curve discounted at Fed funds). The ladder is that of
+# Bloomberg's USD OIS curve, YCSW0042, from 1W to 50Y.
+[strip."USD-EFFR-OIS".pillars]
+1W = "USSO1Z Curncy"
+2W = "USSO2Z Curncy"
+1M = "USSOA Curncy"
+2M = "USSOB Curncy"
+3M = "USSOC Curncy"
+4M = "USSOD Curncy"
+5M = "USSOE Curncy"
+6M = "USSOF Curncy"
+9M = "USSOI Curncy"
+1Y = "USSO1 Curncy"
+18M = "USSO1F Curncy"
+2Y = "USSO2 Curncy"
+3Y = "USSO3 Curncy"
+4Y = "USSO4 Curncy"
+5Y = "USSO5 Curncy"
+6Y = "USSO6 Curncy"
+7Y = "USSO7 Curncy"
+8Y = "USSO8 Curncy"
+9Y = "USSO9 Curncy"
+10Y = "USSO10 Curncy"
+12Y = "USSO12 Curncy"
+15Y = "USSO15 Curncy"
+20Y = "USSO20 Curncy"
+25Y = "USSO25 Curncy"
+30Y = "USSO30 Curncy"
+40Y = "USSO40 Curncy"
+50Y = "USSO50 Curncy"
+
+# --- JPY, CHF, CAD, AUD, SEK and NOK: swaps-only curves ----------------------
+#
+# helixio ships the recipe for each of these curves itself: OIS par swaps with
+# the overnight index telescoping, and no deposit, meetings or futures. No
+# recipe is stated for them here; helixio's builds each curve once its strip
+# is mapped. With nothing else covering the short end, each strip starts at 1W.
+# See fixings/rates.toml for the overnight index fixings.
+
+# JPY TONA swaps omit the 50Y pillar.
+[strip."JPY-TONA-OIS".pillars]
+1W = "JYSO1Z Curncy"
+2W = "JYSO2Z Curncy"
+1M = "JYSOA Curncy"
+2M = "JYSOB Curncy"
+3M = "JYSOC Curncy"
+4M = "JYSOD Curncy"
+5M = "JYSOE Curncy"
+6M = "JYSOF Curncy"
+9M = "JYSOI Curncy"
+1Y = "JYSO1 Curncy"
+18M = "JYSO1F Curncy"
+2Y = "JYSO2 Curncy"
+3Y = "JYSO3 Curncy"
+4Y = "JYSO4 Curncy"
+5Y = "JYSO5 Curncy"
+6Y = "JYSO6 Curncy"
+7Y = "JYSO7 Curncy"
+8Y = "JYSO8 Curncy"
+9Y = "JYSO9 Curncy"
+10Y = "JYSO10 Curncy"
+12Y = "JYSO12 Curncy"
+15Y = "JYSO15 Curncy"
+20Y = "JYSO20 Curncy"
+25Y = "JYSO25 Curncy"
+30Y = "JYSO30 Curncy"
+40Y = "JYSO40 Curncy"
+
+# CHF: SARON swaps, 1W to 50Y. Rates near zero and negative at the short end
+# are quoted as they stand.
+[strip."CHF-SARON-OIS".pillars]
+1W = "SFSNT1Z Curncy"
+2W = "SFSNT2Z Curncy"
+1M = "SFSNTA Curncy"
+2M = "SFSNTB Curncy"
+3M = "SFSNTC Curncy"
+4M = "SFSNTD Curncy"
+5M = "SFSNTE Curncy"
+6M = "SFSNTF Curncy"
+9M = "SFSNTI Curncy"
+1Y = "SFSNT1 Curncy"
+18M = "SFSNT1F Curncy"
+2Y = "SFSNT2 Curncy"
+3Y = "SFSNT3 Curncy"
+4Y = "SFSNT4 Curncy"
+5Y = "SFSNT5 Curncy"
+6Y = "SFSNT6 Curncy"
+7Y = "SFSNT7 Curncy"
+8Y = "SFSNT8 Curncy"
+9Y = "SFSNT9 Curncy"
+10Y = "SFSNT10 Curncy"
+12Y = "SFSNT12 Curncy"
+15Y = "SFSNT15 Curncy"
+20Y = "SFSNT20 Curncy"
+25Y = "SFSNT25 Curncy"
+30Y = "SFSNT30 Curncy"
+40Y = "SFSNT40 Curncy"
+50Y = "SFSNT50 Curncy"
+
+# CAD CORRA swaps omit 50Y.
+[strip."CAD-CORRA-OIS".pillars]
+1W = "CDSO1Z Curncy"
+2W = "CDSO2Z Curncy"
+1M = "CDSOA Curncy"
+2M = "CDSOB Curncy"
+3M = "CDSOC Curncy"
+4M = "CDSOD Curncy"
+5M = "CDSOE Curncy"
+6M = "CDSOF Curncy"
+9M = "CDSOI Curncy"
+1Y = "CDSO1 Curncy"
+18M = "CDSO1F Curncy"
+2Y = "CDSO2 Curncy"
+3Y = "CDSO3 Curncy"
+4Y = "CDSO4 Curncy"
+5Y = "CDSO5 Curncy"
+6Y = "CDSO6 Curncy"
+7Y = "CDSO7 Curncy"
+8Y = "CDSO8 Curncy"
+9Y = "CDSO9 Curncy"
+10Y = "CDSO10 Curncy"
+12Y = "CDSO12 Curncy"
+15Y = "CDSO15 Curncy"
+20Y = "CDSO20 Curncy"
+25Y = "CDSO25 Curncy"
+30Y = "CDSO30 Curncy"
+40Y = "CDSO40 Curncy"
+
+# AUD AONIA swaps use the ADSO root throughout and omit 50Y.
+[strip."AUD-AONIA-OIS".pillars]
+1W = "ADSO1Z Curncy"
+2W = "ADSO2Z Curncy"
+1M = "ADSOA Curncy"
+2M = "ADSOB Curncy"
+3M = "ADSOC Curncy"
+4M = "ADSOD Curncy"
+5M = "ADSOE Curncy"
+6M = "ADSOF Curncy"
+9M = "ADSOI Curncy"
+1Y = "ADSO1 Curncy"
+18M = "ADSO1F Curncy"
+2Y = "ADSO2 Curncy"
+3Y = "ADSO3 Curncy"
+4Y = "ADSO4 Curncy"
+5Y = "ADSO5 Curncy"
+6Y = "ADSO6 Curncy"
+7Y = "ADSO7 Curncy"
+8Y = "ADSO8 Curncy"
+9Y = "ADSO9 Curncy"
+10Y = "ADSO10 Curncy"
+12Y = "ADSO12 Curncy"
+15Y = "ADSO15 Curncy"
+20Y = "ADSO20 Curncy"
+25Y = "ADSO25 Curncy"
+30Y = "ADSO30 Curncy"
+40Y = "ADSO40 Curncy"
+
+# SEK: SWESTR swaps, the SKSWS root of Bloomberg's SWESTR curve (YCSW0555).
+# SKSWTN is on Bloomberg's other SEK OIS curve (YCSW0185) and is not used.
+# The overnight end uses 1W and 2W. The strip omits 1M, 2M and 50Y.
+[strip."SEK-SWESTR-OIS".pillars]
+1W = "SKSWS1Z Curncy"
+2W = "SKSWS2Z Curncy"
+3M = "SKSWSC Curncy"
+4M = "SKSWSD Curncy"
+5M = "SKSWSE Curncy"
+6M = "SKSWSF Curncy"
+9M = "SKSWSI Curncy"
+1Y = "SKSWS1 Curncy"
+18M = "SKSWS1F Curncy"
+2Y = "SKSWS2 Curncy"
+3Y = "SKSWS3 Curncy"
+4Y = "SKSWS4 Curncy"
+5Y = "SKSWS5 Curncy"
+6Y = "SKSWS6 Curncy"
+7Y = "SKSWS7 Curncy"
+8Y = "SKSWS8 Curncy"
+9Y = "SKSWS9 Curncy"
+10Y = "SKSWS10 Curncy"
+12Y = "SKSWS12 Curncy"
+15Y = "SKSWS15 Curncy"
+20Y = "SKSWS20 Curncy"
+25Y = "SKSWS25 Curncy"
+30Y = "SKSWS30 Curncy"
+40Y = "SKSWS40 Curncy"
+
+# NOK: NOWA swaps. Bloomberg spells the tenor out in this root (NKS1W, NKS18M,
+# NKS10Y). The strip omits 40Y and 50Y.
+[strip."NOK-NOWA-OIS".pillars]
+1W = "NKS1W Curncy"
+2W = "NKS2W Curncy"
+1M = "NKS1M Curncy"
+2M = "NKS2M Curncy"
+3M = "NKS3M Curncy"
+4M = "NKS4M Curncy"
+5M = "NKS5M Curncy"
+6M = "NKS6M Curncy"
+9M = "NKS9M Curncy"
+1Y = "NKS1Y Curncy"
+18M = "NKS18M Curncy"
+2Y = "NKS2Y Curncy"
+3Y = "NKS3Y Curncy"
+4Y = "NKS4Y Curncy"
+5Y = "NKS5Y Curncy"
+6Y = "NKS6Y Curncy"
+7Y = "NKS7Y Curncy"
+8Y = "NKS8Y Curncy"
+9Y = "NKS9Y Curncy"
+10Y = "NKS10Y Curncy"
+12Y = "NKS12Y Curncy"
+15Y = "NKS15Y Curncy"
+20Y = "NKS20Y Curncy"
+25Y = "NKS25Y Curncy"
+30Y = "NKS30Y Curncy"
+
+# NZD: NZIONA swaps, Bloomberg's NDSO root, 1W to 25Y: NDSO30 does not price.
+# No NZD-NZIONA fixing ships, as Bloomberg carries no NZIONA print.
+[strip."NZD-NZIONA-OIS".pillars]
+1W = "NDSO1Z Curncy"
+2W = "NDSO2Z Curncy"
+1M = "NDSOA Curncy"
+2M = "NDSOB Curncy"
+3M = "NDSOC Curncy"
+4M = "NDSOD Curncy"
+5M = "NDSOE Curncy"
+6M = "NDSOF Curncy"
+9M = "NDSOI Curncy"
+1Y = "NDSO1 Curncy"
+18M = "NDSO1F Curncy"
+2Y = "NDSO2 Curncy"
+3Y = "NDSO3 Curncy"
+4Y = "NDSO4 Curncy"
+5Y = "NDSO5 Curncy"
+6Y = "NDSO6 Curncy"
+7Y = "NDSO7 Curncy"
+8Y = "NDSO8 Curncy"
+9Y = "NDSO9 Curncy"
+10Y = "NDSO10 Curncy"
+12Y = "NDSO12 Curncy"
+15Y = "NDSO15 Curncy"
+20Y = "NDSO20 Curncy"
+25Y = "NDSO25 Curncy"
+
+
+# --- DKK, ZAR, ILS, SGD, THB, INR and TRY: emerging-market swaps-only curves ---
+#
+# Helixio provides the recipes. Tenors vary by currency. INR ends at 10Y,
+# ILS and THB at 20Y. DKK, ZAR, SGD and INR start at 1M.
+# See fixings/rates.toml for the overnight index fixings.
+
+# DKK: DESTR swaps, the DKSWD root of Bloomberg's DESTR curve (YCSW0554).
+# Bloomberg's other DKK OIS curve (YCSW0186) is not used. Starts at 1M: the
+# curve has no shorter swap.
+[strip."DKK-DESTR-OIS".pillars]
+1M = "DKSWDA Curncy"
+2M = "DKSWDB Curncy"
+3M = "DKSWDC Curncy"
+6M = "DKSWDF Curncy"
+9M = "DKSWDI Curncy"
+1Y = "DKSWD1 Curncy"
+2Y = "DKSWD2 Curncy"
+3Y = "DKSWD3 Curncy"
+4Y = "DKSWD4 Curncy"
+5Y = "DKSWD5 Curncy"
+6Y = "DKSWD6 Curncy"
+7Y = "DKSWD7 Curncy"
+8Y = "DKSWD8 Curncy"
+9Y = "DKSWD9 Curncy"
+10Y = "DKSWD10 Curncy"
+12Y = "DKSWD12 Curncy"
+15Y = "DKSWD15 Curncy"
+20Y = "DKSWD20 Curncy"
+25Y = "DKSWD25 Curncy"
+30Y = "DKSWD30 Curncy"
+
+# ZAR: ZARONIA swaps, Bloomberg's ZARONIA curve (YCSW0584). Starts at 1M. The
+# curve's 1D member is ZARONIA itself, an index and not a swap, so it is not
+# taken; the fixing is in fixings/rates.toml.
+[strip."ZAR-ZARONIA-OIS".pillars]
+1M = "SAOIAAA Curncy"
+2M = "SAOIAAB Curncy"
+3M = "SAOIAAC Curncy"
+4M = "SAOIAAD Curncy"
+5M = "SAOIAAE Curncy"
+6M = "SAOIAAF Curncy"
+7M = "SAOIAAG Curncy"
+8M = "SAOIAAH Curncy"
+9M = "SAOIAAI Curncy"
+1Y = "SAOIAA1 Curncy"
+2Y = "SAOIAA2 Curncy"
+3Y = "SAOIAA3 Curncy"
+4Y = "SAOIAA4 Curncy"
+5Y = "SAOIAA5 Curncy"
+6Y = "SAOIAA6 Curncy"
+7Y = "SAOIAA7 Curncy"
+8Y = "SAOIAA8 Curncy"
+9Y = "SAOIAA9 Curncy"
+10Y = "SAOIAA10 Curncy"
+12Y = "SAOIAA12 Curncy"
+15Y = "SAOIAA15 Curncy"
+20Y = "SAOIAA20 Curncy"
+25Y = "SAOIAA25 Curncy"
+30Y = "SAOIAA30 Curncy"
+
+# ILS: SHIR swaps, Bloomberg's SHIR curve (YCSW0585), 1W to 20Y.
+[strip."ILS-SHIR-OIS".pillars]
+1W = "ISOIS1Z Curncy"
+1M = "ISOISA Curncy"
+3M = "ISOISC Curncy"
+6M = "ISOISF Curncy"
+9M = "ISOISI Curncy"
+1Y = "ISOIS1 Curncy"
+2Y = "ISOIS2 Curncy"
+3Y = "ISOIS3 Curncy"
+4Y = "ISOIS4 Curncy"
+5Y = "ISOIS5 Curncy"
+6Y = "ISOIS6 Curncy"
+7Y = "ISOIS7 Curncy"
+8Y = "ISOIS8 Curncy"
+9Y = "ISOIS9 Curncy"
+10Y = "ISOIS10 Curncy"
+12Y = "ISOIS12 Curncy"
+15Y = "ISOIS15 Curncy"
+20Y = "ISOIS20 Curncy"
+
+# SGD: SORA swaps, Bloomberg's SORA curve (YCSW0527). Starts at 1M.
+[strip."SGD-SORA-OIS".pillars]
+1M = "SDSOAA Curncy"
+2M = "SDSOAB Curncy"
+3M = "SDSOAC Curncy"
+6M = "SDSOAF Curncy"
+9M = "SDSOAI Curncy"
+1Y = "SDSOA1 Curncy"
+18M = "SDSOA1F Curncy"
+2Y = "SDSOA2 Curncy"
+3Y = "SDSOA3 Curncy"
+4Y = "SDSOA4 Curncy"
+5Y = "SDSOA5 Curncy"
+7Y = "SDSOA7 Curncy"
+10Y = "SDSOA10 Curncy"
+12Y = "SDSOA12 Curncy"
+15Y = "SDSOA15 Curncy"
+20Y = "SDSOA20 Curncy"
+30Y = "SDSOA30 Curncy"
+
+# THB: THOR swaps on the onshore market, Bloomberg's onshore curve (YCSW0146).
+# The offshore THB OIS (TBSWH, USD-settled) belongs with USD collateral and
+# is not used.
+[strip."THB-THOR-OIS".pillars]
+1W = "TBSWI1Z Curncy"
+2W = "TBSWI2Z Curncy"
+1M = "TBSWIA Curncy"
+2M = "TBSWIB Curncy"
+3M = "TBSWIC Curncy"
+6M = "TBSWIF Curncy"
+9M = "TBSWII Curncy"
+1Y = "TBSWI1 Curncy"
+2Y = "TBSWI2 Curncy"
+3Y = "TBSWI3 Curncy"
+4Y = "TBSWI4 Curncy"
+5Y = "TBSWI5 Curncy"
+7Y = "TBSWI7 Curncy"
+10Y = "TBSWI10 Curncy"
+12Y = "TBSWI12 Curncy"
+15Y = "TBSWI15 Curncy"
+20Y = "TBSWI20 Curncy"
+
+# INR: overnight MIBOR swaps on the onshore market, Bloomberg's onshore curve
+# (YCSW0046), 1M to 10Y. The offshore INR OIS (IRSWNI, USD-settled) belongs
+# with USD collateral and is not used. The market quotes nothing past 10Y.
+[strip."INR-MIBOR-OIS".pillars]
+1M = "IRSWOA Curncy"
+2M = "IRSWOB Curncy"
+3M = "IRSWOC Curncy"
+6M = "IRSWOF Curncy"
+9M = "IRSWOI Curncy"
+1Y = "IRSWO1 Curncy"
+2Y = "IRSWO2 Curncy"
+3Y = "IRSWO3 Curncy"
+4Y = "IRSWO4 Curncy"
+5Y = "IRSWO5 Curncy"
+7Y = "IRSWO7 Curncy"
+10Y = "IRSWO10 Curncy"
+
+# TRY TLREF swaps (YCSW0522) cover 1M to 10Y.
+[strip."TRY-TLREF-OIS".pillars]
+1M = "TYSOA Curncy"
+2M = "TYSOB Curncy"
+3M = "TYSOC Curncy"
+6M = "TYSOF Curncy"
+9M = "TYSOI Curncy"
+1Y = "TYSO1 Curncy"
+18M = "TYSO1F Curncy"
+2Y = "TYSO2 Curncy"
+3Y = "TYSO3 Curncy"
+4Y = "TYSO4 Curncy"
+5Y = "TYSO5 Curncy"
+6Y = "TYSO6 Curncy"
+7Y = "TYSO7 Curncy"
+8Y = "TYSO8 Curncy"
+9Y = "TYSO9 Curncy"
+10Y = "TYSO10 Curncy"
+
+
+# KRW: KOFR swaps, Bloomberg's KWKON ladder, 1W to 30Y. helixio's KRW recipe
+# reads this strip and the CD NDS strip in curves/nds.toml: KOFR telescopes,
+# and 3M CD is projected off the NDS, solved against the offshore KRW curve
+# the NDF strip builds.
+[strip."KRW-KOFR-OIS".pillars]
+1W = "KWKON1Z Curncy"
+2W = "KWKON2Z Curncy"
+1M = "KWKONA Curncy"
+2M = "KWKONB Curncy"
+3M = "KWKONC Curncy"
+6M = "KWKONF Curncy"
+9M = "KWKONI Curncy"
+1Y = "KWKON1 Curncy"
+18M = "KWKON1F Curncy"
+2Y = "KWKON2 Curncy"
+3Y = "KWKON3 Curncy"
+4Y = "KWKON4 Curncy"
+5Y = "KWKON5 Curncy"
+6Y = "KWKON6 Curncy"
+7Y = "KWKON7 Curncy"
+8Y = "KWKON8 Curncy"
+9Y = "KWKON9 Curncy"
+10Y = "KWKON10 Curncy"
+12Y = "KWKON12 Curncy"
+15Y = "KWKON15 Curncy"
+20Y = "KWKON20 Curncy"
+25Y = "KWKON25 Curncy"
+30Y = "KWKON30 Curncy"

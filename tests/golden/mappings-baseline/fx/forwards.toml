@@ -1,0 +1,120 @@
+# FX forwards: the FX-swap strips of the cross-collateral curves
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# Every strip is forward points, asked for with the override
+# FWD_CURVE_QUOTE_FORMAT = "POINTS". Without it Bloomberg returns points or an
+# outright according to the Terminal user's forward-quote default, so the same
+# ticker would mean different things on different Terminals. The source adds
+# the points to the pair's spot, spot + points / divisor, using the spot in
+# fx/spot.toml. That spot is the BGN one: Bloomberg quotes these points against
+# its BGN spot, and against no other.
+#
+# The divisor is ten to the power of the FWD_SCALE Bloomberg reports for the
+# pair: 100 for USD/JPY, 10000 for the others. pair is the pair as the market
+# quotes it. Where USD is its base (USD/JPY, USD/ZAR, USD/TRY) the source
+# delivers one over the outright, since helixio takes an FX-swap outright in
+# USD per foreign unit; see docs/mapping.md.
+#
+# The one-year pillar is Bloomberg's 12M ticker.
+
+[strip."EUR-USD-FXSWAP"]
+quote = "points"
+divisor = 10000.0
+pair = "EUR/USD"
+scale = 1.0
+overrides = { FWD_CURVE_QUOTE_FORMAT = "POINTS" }
+
+[strip."EUR-USD-FXSWAP".pillars]
+1W = "EUR1W Curncy"
+2W = "EUR2W Curncy"
+1M = "EUR1M Curncy"
+2M = "EUR2M Curncy"
+3M = "EUR3M Curncy"
+6M = "EUR6M Curncy"
+9M = "EUR9M Curncy"
+1Y = "EUR12M Curncy"
+
+[strip."GBP-USD-FXSWAP"]
+quote = "points"
+divisor = 10000.0
+pair = "GBP/USD"
+scale = 1.0
+overrides = { FWD_CURVE_QUOTE_FORMAT = "POINTS" }
+
+[strip."GBP-USD-FXSWAP".pillars]
+1W = "GBP1W Curncy"
+2W = "GBP2W Curncy"
+1M = "GBP1M Curncy"
+2M = "GBP2M Curncy"
+3M = "GBP3M Curncy"
+6M = "GBP6M Curncy"
+9M = "GBP9M Curncy"
+1Y = "GBP12M Curncy"
+2Y = "GBP2Y Curncy"
+3Y = "GBP3Y Curncy"
+4Y = "GBP4Y Curncy"
+5Y = "GBP5Y Curncy"
+
+[strip."JPY-USD-FXSWAP"]
+quote = "points"
+divisor = 100.0
+pair = "USD/JPY"
+scale = 1.0
+overrides = { FWD_CURVE_QUOTE_FORMAT = "POINTS" }
+
+[strip."JPY-USD-FXSWAP".pillars]
+1W = "JPY1W Curncy"
+2W = "JPY2W Curncy"
+1M = "JPY1M Curncy"
+2M = "JPY2M Curncy"
+3M = "JPY3M Curncy"
+6M = "JPY6M Curncy"
+9M = "JPY9M Curncy"
+1Y = "JPY12M Curncy"
+2Y = "JPY2Y Curncy"
+3Y = "JPY3Y Curncy"
+4Y = "JPY4Y Curncy"
+5Y = "JPY5Y Curncy"
+
+[strip."ZAR-USD-FXSWAP"]
+quote = "points"
+divisor = 10000.0
+pair = "USD/ZAR"
+scale = 1.0
+overrides = { FWD_CURVE_QUOTE_FORMAT = "POINTS" }
+
+[strip."ZAR-USD-FXSWAP".pillars]
+1W = "ZAR1W BGN Curncy"
+2W = "ZAR2W BGN Curncy"
+1M = "ZAR1M BGN Curncy"
+2M = "ZAR2M BGN Curncy"
+3M = "ZAR3M BGN Curncy"
+6M = "ZAR6M BGN Curncy"
+9M = "ZAR9M BGN Curncy"
+1Y = "ZAR12M BGN Curncy"
+2Y = "ZAR2Y BGN Curncy"
+3Y = "ZAR3Y BGN Curncy"
+4Y = "ZAR4Y BGN Curncy"
+5Y = "ZAR5Y BGN Curncy"
+
+[strip."TRY-USD-FXSWAP"]
+quote = "points"
+divisor = 10000.0
+pair = "USD/TRY"
+scale = 1.0
+overrides = { FWD_CURVE_QUOTE_FORMAT = "POINTS" }
+
+# TRY forwards stop at 3Y. Longer maturities can exceed Helixio's
+# limit of three times the spot rate.
+[strip."TRY-USD-FXSWAP".pillars]
+1W = "TRY1W BGN Curncy"
+2W = "TRY2W BGN Curncy"
+1M = "TRY1M BGN Curncy"
+2M = "TRY2M BGN Curncy"
+3M = "TRY3M BGN Curncy"
+6M = "TRY6M BGN Curncy"
+9M = "TRY9M BGN Curncy"
+1Y = "TRY12M BGN Curncy"
+2Y = "TRY2Y BGN Curncy"
+3Y = "TRY3Y BGN Curncy"

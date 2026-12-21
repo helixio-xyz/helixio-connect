@@ -1,0 +1,93 @@
+# OIS strips: overnight-index swap quotes, one strip per template
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# scale turns Bloomberg's number into helixio's: 0.01 for a percent quote.
+
+# The USD strip starts at 4Y: the deposit, the FOMC meetings and the futures
+# cover the curve before it. See deposits.toml, meetings.toml and futures.toml.
+[strip."USD-SOFR-OIS"]
+scale = 0.01
+
+[strip."USD-SOFR-OIS".pillars]
+4Y = "USOSFR4 Curncy"
+5Y = "USOSFR5 Curncy"
+6Y = "USOSFR6 Curncy"
+7Y = "USOSFR7 Curncy"
+8Y = "USOSFR8 Curncy"
+9Y = "USOSFR9 Curncy"
+10Y = "USOSFR10 Curncy"
+11Y = "USOSFR11 Curncy"
+12Y = "USOSFR12 Curncy"
+15Y = "USOSFR15 Curncy"
+20Y = "USOSFR20 Curncy"
+25Y = "USOSFR25 Curncy"
+30Y = "USOSFR30 Curncy"
+35Y = "USOSFR35 Curncy"
+40Y = "USOSFR40 Curncy"
+45Y = "USOSFR45 Curncy"
+50Y = "USOSFR50 Curncy"
+
+[strip."EUR-ESTR-OIS"]
+scale = 0.01
+
+[strip."EUR-ESTR-OIS".pillars]
+1W = "EESWE1Z Curncy"
+2W = "EESWE2Z Curncy"
+1M = "EESWEA Curncy"
+2M = "EESWEB Curncy"
+3M = "EESWEC Curncy"
+4M = "EESWED Curncy"
+5M = "EESWEE Curncy"
+6M = "EESWEF Curncy"
+9M = "EESWEI Curncy"
+1Y = "EESWE1 Curncy"
+18M = "EESWE1F Curncy"
+2Y = "EESWE2 Curncy"
+3Y = "EESWE3 Curncy"
+4Y = "EESWE4 Curncy"
+5Y = "EESWE5 Curncy"
+6Y = "EESWE6 Curncy"
+7Y = "EESWE7 Curncy"
+8Y = "EESWE8 Curncy"
+9Y = "EESWE9 Curncy"
+10Y = "EESWE10 Curncy"
+12Y = "EESWE12 Curncy"
+15Y = "EESWE15 Curncy"
+20Y = "EESWE20 Curncy"
+25Y = "EESWE25 Curncy"
+30Y = "EESWE30 Curncy"
+40Y = "EESWE40 Curncy"
+50Y = "EESWE50 Curncy"
+
+[strip."GBP-SONIA-OIS"]
+scale = 0.01
+
+[strip."GBP-SONIA-OIS".pillars]
+1W = "BPSWS1Z Curncy"
+2W = "BPSWS2Z Curncy"
+1M = "BPSWSA Curncy"
+2M = "BPSWSB Curncy"
+3M = "BPSWSC Curncy"
+4M = "BPSWSD Curncy"
+5M = "BPSWSE Curncy"
+6M = "BPSWSF Curncy"
+9M = "BPSWSI Curncy"
+1Y = "BPSWS1 Curncy"
+18M = "BPSWS1F Curncy"
+2Y = "BPSWS2 Curncy"
+3Y = "BPSWS3 Curncy"
+4Y = "BPSWS4 Curncy"
+5Y = "BPSWS5 Curncy"
+6Y = "BPSWS6 Curncy"
+7Y = "BPSWS7 Curncy"
+8Y = "BPSWS8 Curncy"
+9Y = "BPSWS9 Curncy"
+10Y = "BPSWS10 Curncy"
+12Y = "BPSWS12 Curncy"
+15Y = "BPSWS15 Curncy"
+20Y = "BPSWS20 Curncy"
+25Y = "BPSWS25 Curncy"
+30Y = "BPSWS30 Curncy"
+40Y = "BPSWS40 Curncy"
+50Y = "BPSWS50 Curncy"

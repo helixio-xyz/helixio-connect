@@ -1,0 +1,39 @@
+# FX fixings for London closes and non-deliverable forwards
+#
+# Helixio uses FX- followed by the currency pair as the series key.
+# See fixings/fx-listed.toml for additional sources. Confirm each fixing
+# against the trade terms before use.
+
+[fixing]
+# The WM/Refinitiv London 4pm closing rate: what a resetting cross-currency
+# swap fixes on, and the cross through USD of a non-deliverable trade settled
+# in another currency.
+"FX-EURUSD" = { security = "EURUSD WMCO Curncy", scale = 1 }
+"FX-GBPUSD" = { security = "GBPUSD WMCO Curncy", scale = 1 }
+"FX-AUDUSD" = { security = "AUDUSD WMCO Curncy", scale = 1 }
+"FX-NZDUSD" = { security = "NZDUSD WMCO Curncy", scale = 1 }
+"FX-USDJPY" = { security = "USDJPY WMCO Curncy", scale = 1 }
+"FX-USDCHF" = { security = "USDCHF WMCO Curncy", scale = 1 }
+"FX-USDCAD" = { security = "USDCAD WMCO Curncy", scale = 1 }
+"FX-USDSEK" = { security = "USDSEK WMCO Curncy", scale = 1 }
+"FX-USDNOK" = { security = "USDNOK WMCO Curncy", scale = 1 }
+"FX-USDDKK" = { security = "USDDKK WMCO Curncy", scale = 1 }
+"FX-EURCZK" = { security = "EURCZK WMCO Curncy", scale = 1 }
+
+# Non-deliverable forward fixings, each the source its EMTA template names.
+
+# KFTC18 uses the Seoul Money Brokerage market average for the fixing date.
+"FX-USDKRW" = { security = "KOBRUSD Index", scale = 1 }
+# The FBIL reference rate.
+"FX-USDINR" = { security = "INRRATE Index", scale = 1 }
+# TAIFX1, the Taipei Forex 11:00 fixing.
+"FX-USDTWD" = { security = "TRY11 Index", scale = 1 }
+# The PTAX offered rate. This series equals the ask of BRL PTAX Curncy;
+# BZFXPTAX Index is the bid and is not what a contract settles on.
+"FX-USDBRL" = { security = "BZLABZLA Index", scale = 1 }
+# The PBoC central parity, published by CFETS.
+"FX-USDCNY" = { security = "CNYMUSD Index", scale = 1 }
+# JISDOR, Bank Indonesia's spot dollar rate.
+"FX-USDIDR" = { security = "JISDOR Index", scale = 1 }
+# The Central Bank of Egypt's 12:00 weighted average.
+"FX-USDEGP" = { security = "CBER12PM Index", scale = 1 }

@@ -1,0 +1,19 @@
+# Basis strips: cross-currency and tenor basis swap quotes
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# A basis pillar quotes basis points, so its scale is 0.0001.
+
+[strip."EUR-USD-ESTR-SOFR-BASIS"]
+scale = 0.0001
+
+[strip."EUR-USD-ESTR-SOFR-BASIS".pillars]
+2Y = "EUXOQQ2 Curncy"
+3Y = "EUXOQQ3 Curncy"
+4Y = "EUXOQQ4 Curncy"
+5Y = "EUXOQQ5 Curncy"
+7Y = "EUXOQQ7 Curncy"
+10Y = "EUXOQQ10 Curncy"
+15Y = "EUXOQQ15 Curncy"
+20Y = "EUXOQQ20 Curncy"
+30Y = "EUXOQQ30 Curncy"

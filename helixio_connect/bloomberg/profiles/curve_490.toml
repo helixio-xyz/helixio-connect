@@ -1,0 +1,60 @@
+# Bloomberg curve 490: USD SOFR (ICVS), the curve SWPM prices USD SOFR swaps on
+#
+# An opt-in overlay, not part of the shipped mapping: pass it to the source to
+# build the USD curve the way SWPM does,
+#
+#     from helixio_connect import CURVE_490, BloombergSource
+#     source = BloombergSource(mapping=CURVE_490)
+#
+# Curve 490 is SOFR OIS par swaps alone, from one week to fifty years, with no
+# deposit, FOMC meetings or futures. The profile uses explicit BGN tickers.
+# Use the optional test in tests/test_profiles_live.py to compare these
+# pillars with CURVE_TENOR_RATES for YCSW0490 Index.
+#
+# The strip states `replace = true`: it replaces the shipped USD-SOFR-OIS strip
+# whole, so its 11Y, 35Y and 45Y pillars, which curve 490 does not quote, are
+# not asked and do not shape the curve.
+
+[[recipe]]
+key = "USD"
+currency = "USD"
+discount = [["swaps", "USD-SOFR-OIS"]]
+projection = { SOFR = "telescoping" }
+
+[strip."USD-SOFR-OIS"]
+replace = true
+scale = 0.01
+
+[strip."USD-SOFR-OIS".pillars]
+1W = "USOSFR1Z BGN Curncy"
+2W = "USOSFR2Z BGN Curncy"
+3W = "USOSFR3Z BGN Curncy"
+1M = "USOSFRA BGN Curncy"
+2M = "USOSFRB BGN Curncy"
+3M = "USOSFRC BGN Curncy"
+4M = "USOSFRD BGN Curncy"
+5M = "USOSFRE BGN Curncy"
+6M = "USOSFRF BGN Curncy"
+7M = "USOSFRG BGN Curncy"
+8M = "USOSFRH BGN Curncy"
+9M = "USOSFRI BGN Curncy"
+10M = "USOSFRJ BGN Curncy"
+11M = "USOSFRK BGN Curncy"
+12M = "USOSFR1 BGN Curncy"
+18M = "USOSFR1F BGN Curncy"
+2Y = "USOSFR2 BGN Curncy"
+3Y = "USOSFR3 BGN Curncy"
+4Y = "USOSFR4 BGN Curncy"
+5Y = "USOSFR5 BGN Curncy"
+6Y = "USOSFR6 BGN Curncy"
+7Y = "USOSFR7 BGN Curncy"
+8Y = "USOSFR8 BGN Curncy"
+9Y = "USOSFR9 BGN Curncy"
+10Y = "USOSFR10 BGN Curncy"
+12Y = "USOSFR12 BGN Curncy"
+15Y = "USOSFR15 BGN Curncy"
+20Y = "USOSFR20 BGN Curncy"
+25Y = "USOSFR25 BGN Curncy"
+30Y = "USOSFR30 BGN Curncy"
+40Y = "USOSFR40 BGN Curncy"
+50Y = "USOSFR50 BGN Curncy"

@@ -1,0 +1,111 @@
+# NDF outrights: the strips of the curves implied by non-deliverable forwards
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# Each strip marks a currency's discount curve under USD collateral, which is
+# the curve a USD-settled non-deliverable forward values on. helixio ships the
+# recipe for each of these currencies but EGP, whose recipe is in
+# curves/recipes.toml.
+#
+# Every security is Bloomberg's outright ticker, the one with the plus sign.
+# The ticker without it returns points or an outright according to the
+# Terminal's forward-quote setting, and an NDF strip takes outrights only.
+# pair names the spot the verification compares the outright with.
+
+[strip."KRW-USD-NDF"]
+pair = "USD/KRW"
+scale = 1.0
+
+[strip."KRW-USD-NDF".pillars]
+1W = "KWN+1W Curncy"
+1M = "KWN+1M Curncy"
+2M = "KWN+2M Curncy"
+3M = "KWN+3M Curncy"
+6M = "KWN+6M Curncy"
+9M = "KWN+9M Curncy"
+1Y = "KWN+12M Curncy"
+2Y = "KWN+2Y Curncy"
+
+[strip."INR-USD-NDF"]
+pair = "USD/INR"
+scale = 1.0
+
+[strip."INR-USD-NDF".pillars]
+1W = "IRN+1W Curncy"
+1M = "IRN+1M Curncy"
+2M = "IRN+2M Curncy"
+3M = "IRN+3M Curncy"
+6M = "IRN+6M Curncy"
+9M = "IRN+9M Curncy"
+1Y = "IRN+12M Curncy"
+2Y = "IRN+2Y Curncy"
+
+[strip."TWD-USD-NDF"]
+pair = "USD/TWD"
+scale = 1.0
+
+[strip."TWD-USD-NDF".pillars]
+1W = "NTN+1W Curncy"
+1M = "NTN+1M Curncy"
+2M = "NTN+2M Curncy"
+3M = "NTN+3M Curncy"
+6M = "NTN+6M Curncy"
+9M = "NTN+9M Curncy"
+1Y = "NTN+12M Curncy"
+2Y = "NTN+2Y Curncy"
+
+[strip."BRL-USD-NDF"]
+pair = "USD/BRL"
+scale = 1.0
+
+[strip."BRL-USD-NDF".pillars]
+# Bloomberg carries no one-week outright for the real.
+1M = "BCN+1M Curncy"
+2M = "BCN+2M Curncy"
+3M = "BCN+3M Curncy"
+6M = "BCN+6M Curncy"
+9M = "BCN+9M Curncy"
+1Y = "BCN+12M Curncy"
+2Y = "BCN+2Y Curncy"
+
+[strip."CNY-USD-NDF"]
+pair = "USD/CNY"
+scale = 1.0
+
+[strip."CNY-USD-NDF".pillars]
+1W = "CCN+1W Curncy"
+1M = "CCN+1M Curncy"
+2M = "CCN+2M Curncy"
+3M = "CCN+3M Curncy"
+6M = "CCN+6M Curncy"
+9M = "CCN+9M Curncy"
+1Y = "CCN+12M Curncy"
+2Y = "CCN+2Y Curncy"
+
+[strip."IDR-USD-NDF"]
+pair = "USD/IDR"
+scale = 1.0
+
+[strip."IDR-USD-NDF".pillars]
+1W = "IHN+1W Curncy"
+1M = "IHN+1M Curncy"
+2M = "IHN+2M Curncy"
+3M = "IHN+3M Curncy"
+6M = "IHN+6M Curncy"
+9M = "IHN+9M Curncy"
+1Y = "IHN+12M Curncy"
+2Y = "IHN+2Y Curncy"
+
+[strip."EGP-USD-NDF"]
+pair = "USD/EGP"
+scale = 1.0
+
+[strip."EGP-USD-NDF".pillars]
+1W = "EPN+1W Curncy"
+1M = "EPN+1M Curncy"
+2M = "EPN+2M Curncy"
+3M = "EPN+3M Curncy"
+6M = "EPN+6M Curncy"
+9M = "EPN+9M Curncy"
+1Y = "EPN+12M Curncy"
+2Y = "EPN+2Y Curncy"

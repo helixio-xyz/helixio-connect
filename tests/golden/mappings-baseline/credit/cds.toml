@@ -1,0 +1,79 @@
+# Credit curves for single names and CDS indices
+#
+# PX_LAST supplies current and historical quotes where available. Most
+# contracts use conventional spreads in basis points. Helixio converts
+# these to upfront amounts at the running coupon. A conventional spread
+# can differ from the par spread. CDX High Yield uses a price per 100.
+#
+# SW_SPREAD gives the running coupon in basis points. If it is missing,
+# Connect uses the configured coupon or defaults to 100 bp and logs the
+# fallback. Recovery rates are fractions. Pricing uses the implied upfront
+# so current and historical requests follow the same convention.
+
+# Each single-name key includes the entity, seniority, clause and currency.
+[credit."TURKEY/SeniorUnSec/CR14/USD"]
+quote = "quoted"
+scale = 0.0001
+coupon_field = "SW_SPREAD"
+recovery_field = "CDS_RECOVERY_RT"
+
+[credit."TURKEY/SeniorUnSec/CR14/USD".pillars]
+1Y = "CTURK1U1 Curncy"
+2Y = "CTURK1U2 Curncy"
+3Y = "CTURK1U3 Curncy"
+5Y = "CTURK1U5 Curncy"
+7Y = "CTURK1U7 Curncy"
+10Y = "CTUR1U10 Curncy"
+
+# An index family answers any series: {series} and {tenor} are written into
+# the security.
+#
+# Bloomberg's security names a series and not a version, so each entry reads
+# the series' current version (VERSION) and an identity is answered only at
+# that version: CDX.NA.HY.46v3 where series 46 is on version 3, and not
+# CDX.NA.HY.46v1. The version read is today's, for a past date too.
+[credit_index."CDX.NA.IG"]
+quote = "quoted"
+scale = 0.0001
+coupon_field = "SW_SPREAD"
+recovery_field = "CDS_RECOVERY_RT"
+version_field = "VERSION"
+security = "CDX IG CDSI S{series} {tenor} Corp"
+tenors = ["3Y", "5Y", "7Y", "10Y"]
+
+[credit_index."ITRAXX.EUROPE"]
+quote = "quoted"
+scale = 0.0001
+coupon_field = "SW_SPREAD"
+recovery_field = "CDS_RECOVERY_RT"
+version_field = "VERSION"
+security = "ITRX EUR CDSI S{series} {tenor} Corp"
+tenors = ["3Y", "5Y", "7Y", "10Y"]
+
+# The two 500-coupon families state their coupon, so a missing SW_SPREAD does
+# not fall back to 100 basis points.
+#
+# Crossover trades mostly at five years: Bloomberg may not have updated its
+# other tenors today, and each carries its own observed date.
+[credit_index."ITRAXX.XOVER"]
+quote = "quoted"
+scale = 0.0001
+coupon = 0.05
+coupon_field = "SW_SPREAD"
+recovery_field = "CDS_RECOVERY_RT"
+version_field = "VERSION"
+security = "ITRX XOVER CDSI S{series} {tenor} Corp"
+tenors = ["3Y", "5Y", "7Y", "10Y"]
+
+# CDX High Yield is quoted as a price per 100 and not as a spread. The source
+# answers it as the upfront the price implies: par less the price, so a price
+# of 105.55 is an upfront of -5.55 percent, paid to the protection buyer.
+[credit_index."CDX.NA.HY"]
+quote = "price"
+scale = 0.01
+coupon = 0.05
+coupon_field = "SW_SPREAD"
+recovery_field = "CDS_RECOVERY_RT"
+version_field = "VERSION"
+security = "CDX HY CDSI S{series} {tenor} Corp"
+tenors = ["3Y", "5Y", "7Y", "10Y"]

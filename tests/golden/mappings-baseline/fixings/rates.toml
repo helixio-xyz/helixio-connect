@@ -1,0 +1,28 @@
+# Rate-index fixings
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# scale turns Bloomberg's number into helixio's: 0.01 for a percent quote.
+
+[fixing]
+# The indices the shipped curves are built on.
+"USD-SOFR" = { security = "SOFRRATE Index", scale = 0.01 }
+"EUR-ESTR" = { security = "ESTRON Index", scale = 0.01 }
+"EUR-EURIBOR-3M" = { security = "EUR003M Index", scale = 0.01 }
+"GBP-SONIA" = { security = "SONIO/N Index", scale = 0.01 }
+
+# The other G10 rate indices helixio registers.
+"USD-EFFR" = { security = "FEDL01 Index", scale = 0.01 }
+"USD-SOFR-TERM-3M" = { security = "TSFR3M Index", scale = 0.01 }
+"EUR-EURIBOR-1M" = { security = "EUR001M Index", scale = 0.01 }
+"EUR-EURIBOR-6M" = { security = "EUR006M Index", scale = 0.01 }
+"JPY-TONA" = { security = "MUTKCALM Index", scale = 0.01 }
+"JPY-TIBOR-6M" = { security = "TI0006M Index", scale = 0.01 }
+# The 18:00 fixing. SSARON Index is the intraday value.
+"CHF-SARON" = { security = "SRFXON3 Index", scale = 0.01 }
+"CAD-CORRA" = { security = "CAONREPO Index", scale = 0.01 }
+"AUD-AONIA" = { security = "RBACOR Index", scale = 0.01 }
+"AUD-BBSW-6M" = { security = "BBSW6M Index", scale = 0.01 }
+"SEK-SWESTR" = { security = "SWESTR Index", scale = 0.01 }
+"SEK-STIBOR-3M" = { security = "STIB3M Index", scale = 0.01 }
+"NOK-NOWA" = { security = "NOWA Index", scale = 0.01 }

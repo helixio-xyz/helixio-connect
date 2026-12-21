@@ -1,0 +1,133 @@
+# Recipes: how each shipped curve is built from the strips
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# A recipe names its strips by template. The strips are filed by kind: deposits
+# in deposits.toml, meeting-dated OIS in meetings.toml, futures in futures.toml,
+# OIS in ois.toml, IRS in irs.toml, basis in basis.toml, and FX forwards and NDF
+# outrights under fx/.
+#
+# USD, GBP and EUR are each one curve from four kinds of quote: the overnight
+# deposit, the central bank's meetings (FOMC, MPC, ECB), 3M futures on the
+# overnight rate, then OIS par swaps from 4Y.
+
+[[recipe]]
+key = "USD"
+currency = "USD"
+discount = [
+    ["deposit", "USD-SOFR-DEPO"],
+    ["policy", "USD-SOFR-MeetingOIS"],
+    ["futures", "USD-SOFR-3M-FUT"],
+    ["swaps", "USD-SOFR-OIS"],
+]
+projection = { SOFR = "telescoping" }
+
+[[recipe]]
+key = "EUR"
+currency = "EUR"
+discount = [
+    ["deposit", "EUR-ESTR-DEPO"],
+    ["policy", "EUR-ESTR-MeetingOIS"],
+    ["futures", "EUR-ESTR-3M-FUT"],
+    ["swaps", "EUR-ESTR-OIS"],
+]
+projection = { ESTR = "telescoping", EURIBOR = "EUR-EURIBOR-3M-IRS", "EUR-EURIBOR-6M" = "EUR-EURIBOR-6M-IRS" }
+
+[[recipe]]
+key = "GBP"
+currency = "GBP"
+discount = [
+    ["deposit", "GBP-SONIA-DEPO"],
+    ["policy", "GBP-SONIA-MeetingOIS"],
+    ["futures", "GBP-SONIA-3M-FUT"],
+    ["swaps", "GBP-SONIA-OIS"],
+]
+projection = { SONIA = "telescoping" }
+
+# EUR discounted under USD collateral: FX forwards, then the ESTR/SOFR basis.
+[[recipe]]
+key = "EUR-CSA-USD"
+currency = "EUR"
+discount = [["fx_swaps", "EUR-USD-FXSWAP"], ["basis", "EUR-USD-ESTR-SOFR-BASIS"]]
+
+# EGP discounted under USD collateral: the curve implied by NDF outrights.
+# helixio ships this recipe itself for the other currencies in fx/ndf.toml
+# and has none for the Egyptian pound, so it is stated here.
+[[recipe]]
+key = "EGP-CSA-USD"
+currency = "EGP"
+discount = [["ndf", "EGP-USD-NDF"]]
+
+# GBP, JPY, ZAR and TRY discounted under USD collateral: FX forwards alone, the
+# strips in fx/forwards.toml. helixio's own TRY-under-USD recipe is built from
+# fixed-float cross-currency swaps, which this mapping does not carry; a market
+# fed by this source builds the lira from forwards instead, to three years.
+[[recipe]]
+key = "GBP-CSA-USD"
+currency = "GBP"
+discount = [["fx_swaps", "GBP-USD-FXSWAP"]]
+
+[[recipe]]
+key = "JPY-CSA-USD"
+currency = "JPY"
+discount = [["fx_swaps", "JPY-USD-FXSWAP"]]
+
+[[recipe]]
+key = "ZAR-CSA-USD"
+currency = "ZAR"
+discount = [["fx_swaps", "ZAR-USD-FXSWAP"]]
+
+[[recipe]]
+key = "TRY-CSA-USD"
+currency = "TRY"
+discount = [["fx_swaps", "TRY-USD-FXSWAP"]]
+
+# PEN discounted under USD collateral, from NDF outrights as EGP above:
+# helixio has no recipe for the Peruvian sol.
+[[recipe]]
+key = "PEN-CSA-USD"
+currency = "PEN"
+discount = [["ndf", "PEN-USD-NDF"]]
+
+# ARS, KZT, VND, NGN, UAH and KES discounted under USD collateral, from NDF
+# outrights as EGP and PEN above: helixio has no recipe for them.
+
+[[recipe]]
+key = "ARS-CSA-USD"
+currency = "ARS"
+discount = [["ndf", "ARS-USD-NDF"]]
+
+[[recipe]]
+key = "KZT-CSA-USD"
+currency = "KZT"
+discount = [["ndf", "KZT-USD-NDF"]]
+
+[[recipe]]
+key = "VND-CSA-USD"
+currency = "VND"
+discount = [["ndf", "VND-USD-NDF"]]
+
+[[recipe]]
+key = "NGN-CSA-USD"
+currency = "NGN"
+discount = [["ndf", "NGN-USD-NDF"]]
+
+[[recipe]]
+key = "UAH-CSA-USD"
+currency = "UAH"
+discount = [["ndf", "UAH-USD-NDF"]]
+
+[[recipe]]
+key = "KES-CSA-USD"
+currency = "KES"
+discount = [["ndf", "KES-USD-NDF"]]
+
+# ZAR on its own collateral: ZARONIA swaps for the discount, as helixio's own
+# ZAR recipe builds it, and 3M JIBAR projected off the SASW swaps in irs.toml
+# over that discount. helixio's recipe projects ZARONIA only, so a JIBAR swap
+# (the usual hedge of a SAGB) needs this recipe for both projections.
+[[recipe]]
+key = "ZAR"
+currency = "ZAR"
+discount = [["swaps", "ZAR-ZARONIA-OIS"]]
+projection = { ZARONIA = "telescoping", JIBAR = "ZAR-JIBAR-3M-IRS" }

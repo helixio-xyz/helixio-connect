@@ -1,0 +1,222 @@
+# Futures strips: listed rate futures, by generic contract
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# The pillars are generic: the n-th listed contract. Which contract that is,
+# and its accrual dates, are read from Bloomberg with the price. The strip
+# answers nine consecutive contracts, starting at the first whose accrual starts
+# on or after the last window of the meeting strip it follows ends: where
+# helixio's recipe hands over from the meetings, so no future overlaps a window.
+# Sixteen generics are mapped so that start can move back as meetings pass.
+#
+# Read each contract's convexity adjustment in basis points. If it is
+# missing, omit that generic unless a local overlay supplies a model.
+
+# A futures price is taken as quoted.
+# Stated once for the family; a strip may state its own, and an overlay may
+# restate the default.
+[defaults."rate future"]
+scale = 1.0
+
+[strip."USD-SOFR-3M-FUT"]
+contract_field = "FUT_CUR_GEN_TICKER"
+start_field = "INT_RATE_FUT_START_DT"
+end_field = "INT_RATE_FUT_END_DT"
+count = 9
+follows = "USD-SOFR-MeetingOIS"
+convexity_field = "CONVEXITY_BIAS_BASIS_POINTS"
+
+[strip."USD-SOFR-3M-FUT".generics]
+1 = "SFR1 Comdty"
+2 = "SFR2 Comdty"
+3 = "SFR3 Comdty"
+4 = "SFR4 Comdty"
+5 = "SFR5 Comdty"
+6 = "SFR6 Comdty"
+7 = "SFR7 Comdty"
+8 = "SFR8 Comdty"
+9 = "SFR9 Comdty"
+10 = "SFR10 Comdty"
+11 = "SFR11 Comdty"
+12 = "SFR12 Comdty"
+13 = "SFR13 Comdty"
+14 = "SFR14 Comdty"
+15 = "SFR15 Comdty"
+16 = "SFR16 Comdty"
+
+# GBP: ICE 3M SONIA.
+[strip."GBP-SONIA-3M-FUT"]
+contract_field = "FUT_CUR_GEN_TICKER"
+start_field = "INT_RATE_FUT_START_DT"
+end_field = "INT_RATE_FUT_END_DT"
+count = 9
+follows = "GBP-SONIA-MeetingOIS"
+convexity_field = "CONVEXITY_BIAS_BASIS_POINTS"
+
+[strip."GBP-SONIA-3M-FUT".generics]
+1 = "SFI1 Comdty"
+2 = "SFI2 Comdty"
+3 = "SFI3 Comdty"
+4 = "SFI4 Comdty"
+5 = "SFI5 Comdty"
+6 = "SFI6 Comdty"
+7 = "SFI7 Comdty"
+8 = "SFI8 Comdty"
+9 = "SFI9 Comdty"
+10 = "SFI10 Comdty"
+11 = "SFI11 Comdty"
+12 = "SFI12 Comdty"
+13 = "SFI13 Comdty"
+14 = "SFI14 Comdty"
+15 = "SFI15 Comdty"
+16 = "SFI16 Comdty"
+
+# EUR: Eurex 3M euro short-term rate.
+[strip."EUR-ESTR-3M-FUT"]
+contract_field = "FUT_CUR_GEN_TICKER"
+start_field = "INT_RATE_FUT_START_DT"
+end_field = "INT_RATE_FUT_END_DT"
+count = 9
+follows = "EUR-ESTR-MeetingOIS"
+convexity_field = "CONVEXITY_BIAS_BASIS_POINTS"
+
+[strip."EUR-ESTR-3M-FUT".generics]
+1 = "JDB1 Comdty"
+2 = "JDB2 Comdty"
+3 = "JDB3 Comdty"
+4 = "JDB4 Comdty"
+5 = "JDB5 Comdty"
+6 = "JDB6 Comdty"
+7 = "JDB7 Comdty"
+8 = "JDB8 Comdty"
+9 = "JDB9 Comdty"
+10 = "JDB10 Comdty"
+11 = "JDB11 Comdty"
+12 = "JDB12 Comdty"
+13 = "JDB13 Comdty"
+14 = "JDB14 Comdty"
+15 = "JDB15 Comdty"
+16 = "JDB16 Comdty"
+
+# --- Futures strips no shipped recipe reads -----------------------------------
+#
+# These follow no meeting strip: each starts at its first generic. A generic
+# here is the n-th contract after the one now accruing. The exchange's first
+# generic is the quarter already under way, which a curve cannot be fitted to
+# from its price alone, so ordinal 1 is the exchange's second generic.
+
+# CHF ICE 3M SARON (SSY) covers two years of contracts.
+[strip."CHF-SARON-3M-FUT"]
+contract_field = "FUT_CUR_GEN_TICKER"
+start_field = "INT_RATE_FUT_START_DT"
+end_field = "INT_RATE_FUT_END_DT"
+count = 8
+convexity_field = "CONVEXITY_BIAS_BASIS_POINTS"
+
+[strip."CHF-SARON-3M-FUT".generics]
+1 = "SSY2 Comdty"
+2 = "SSY3 Comdty"
+3 = "SSY4 Comdty"
+4 = "SSY5 Comdty"
+5 = "SSY6 Comdty"
+6 = "SSY7 Comdty"
+7 = "SSY8 Comdty"
+8 = "SSY9 Comdty"
+9 = "SSY10 Comdty"
+10 = "SSY11 Comdty"
+11 = "SSY12 Comdty"
+12 = "SSY13 Comdty"
+13 = "SSY14 Comdty"
+14 = "SSY15 Comdty"
+15 = "SSY16 Comdty"
+
+# CAD Montréal Exchange 3M CORRA (COR) covers two years of contracts.
+[strip."CAD-CORRA-3M-FUT"]
+contract_field = "FUT_CUR_GEN_TICKER"
+start_field = "INT_RATE_FUT_START_DT"
+end_field = "INT_RATE_FUT_END_DT"
+count = 8
+convexity_field = "CONVEXITY_BIAS_BASIS_POINTS"
+
+[strip."CAD-CORRA-3M-FUT".generics]
+1 = "COR2 Comdty"
+2 = "COR3 Comdty"
+3 = "COR4 Comdty"
+4 = "COR5 Comdty"
+5 = "COR6 Comdty"
+6 = "COR7 Comdty"
+7 = "COR8 Comdty"
+8 = "COR9 Comdty"
+9 = "COR10 Comdty"
+10 = "COR11 Comdty"
+11 = "COR12 Comdty"
+
+# USD: CME 1M SOFR (SER), the average over a calendar month. Twelve months,
+# starting with the next calendar month.
+[strip."USD-SOFR-1M-FUT"]
+contract_field = "FUT_CUR_GEN_TICKER"
+start_field = "INT_RATE_FUT_START_DT"
+end_field = "INT_RATE_FUT_END_DT"
+count = 12
+convexity_field = "CONVEXITY_BIAS_BASIS_POINTS"
+
+[strip."USD-SOFR-1M-FUT".generics]
+1 = "SER2 Comdty"
+2 = "SER3 Comdty"
+3 = "SER4 Comdty"
+4 = "SER5 Comdty"
+5 = "SER6 Comdty"
+6 = "SER7 Comdty"
+7 = "SER8 Comdty"
+8 = "SER9 Comdty"
+9 = "SER10 Comdty"
+10 = "SER11 Comdty"
+11 = "SER12 Comdty"
+12 = "SER13 Comdty"
+
+# USD: CBOT 30-day Fed funds (FF), the average effective Fed funds rate over a
+# calendar month. Twelve months, from the month after the one now accruing.
+[strip."USD-EFFR-1M-FUT"]
+contract_field = "FUT_CUR_GEN_TICKER"
+start_field = "INT_RATE_FUT_START_DT"
+end_field = "INT_RATE_FUT_END_DT"
+count = 12
+convexity_field = "CONVEXITY_BIAS_BASIS_POINTS"
+
+[strip."USD-EFFR-1M-FUT".generics]
+1 = "FF2 Comdty"
+2 = "FF3 Comdty"
+3 = "FF4 Comdty"
+4 = "FF5 Comdty"
+5 = "FF6 Comdty"
+6 = "FF7 Comdty"
+7 = "FF8 Comdty"
+8 = "FF9 Comdty"
+9 = "FF10 Comdty"
+10 = "FF11 Comdty"
+11 = "FF12 Comdty"
+12 = "FF13 Comdty"
+
+# EUR: ICE 3M EURIBOR (ER). A term rate, fixed two business days before its
+# quarter starts, so the exchange's first generic has not begun to accrue and
+# the strip starts there and covers three years of contracts.
+[strip."EUR-EURIBOR-3M-FUT"]
+contract_field = "FUT_CUR_GEN_TICKER"
+start_field = "INT_RATE_FUT_START_DT"
+end_field = "INT_RATE_FUT_END_DT"
+count = 12
+convexity_field = "CONVEXITY_BIAS_BASIS_POINTS"
+
+[strip."EUR-EURIBOR-3M-FUT".generics]
+1 = "ER1 Comdty"
+2 = "ER2 Comdty"
+3 = "ER3 Comdty"
+4 = "ER4 Comdty"
+5 = "ER5 Comdty"
+6 = "ER6 Comdty"
+7 = "ER7 Comdty"
+8 = "ER8 Comdty"
+9 = "ER9 Comdty"
+10 = "ER10 Comdty"
+11 = "ER11 Comdty"
+12 = "ER12 Comdty"

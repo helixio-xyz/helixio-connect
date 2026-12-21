@@ -1,0 +1,45 @@
+# FRA strips: forward-rate agreements on a term index
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# A pillar is keyed by the FRA's forward start: 3M is the 3x6 on a 3M index.
+# scale turns Bloomberg's number into helixio's: 0.01 for a percent quote.
+# No shipped recipe reads these strips; they are for a recipe of your own.
+
+# Every FRA strip is quoted in percent.
+# Stated once for the family; a strip may state its own, and an overlay may
+# restate the default.
+[defaults."FRA"]
+scale = 0.01
+
+# 3M EURIBOR: 1x4 to 12x15. The 0x3 (EUFR00C) is left out: it is the fixing,
+# not a forward.
+[strip."EUR-EURIBOR-3M-FRA".pillars]
+1M = "EUFR0AD Curncy"
+2M = "EUFR0BE Curncy"
+3M = "EUFR0CF Curncy"
+4M = "EUFR0DG Curncy"
+5M = "EUFR0EH Curncy"
+6M = "EUFR0FI Curncy"
+7M = "EUFR0GJ Curncy"
+8M = "EUFR0HK Curncy"
+9M = "EUFR0I1 Curncy"
+10M = "EUFR0J1A Curncy"
+11M = "EUFR0K1B Curncy"
+12M = "EUFR011C Curncy"
+
+# 6M EURIBOR: 1x7 to 12x18. The 0x6 (EUFR00F) is left out: it is the fixing,
+# not a forward.
+[strip."EUR-EURIBOR-6M-FRA".pillars]
+1M = "EUFR0AG Curncy"
+2M = "EUFR0BH Curncy"
+3M = "EUFR0CI Curncy"
+4M = "EUFR0DJ Curncy"
+5M = "EUFR0EK Curncy"
+6M = "EUFR0F1 Curncy"
+7M = "EUFR0G1A Curncy"
+8M = "EUFR0H1B Curncy"
+9M = "EUFR0I1C Curncy"
+10M = "EUFR0J1D Curncy"
+11M = "EUFR0K1E Curncy"
+12M = "EUFR011F Curncy"

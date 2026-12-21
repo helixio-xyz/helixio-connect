@@ -1,0 +1,25 @@
+# Meeting strips: the overnight rate priced between central-bank meetings
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# The pillars are generic: the n-th meeting after the fetch date. Which meeting
+# that is, and when the next one is, is read from Bloomberg with the rate. Each
+# pillar is answered as the window from the day its decision takes effect to
+# the day the next one does, by helixio's rule for the bank: for the Fed, the
+# business day after the decision.
+#
+# The strip covers six meetings.
+
+[strip."USD-SOFR-MeetingOIS"]
+scale = 0.01
+bank = "FED"
+start_field = "SW_EFF_DT"   # the meeting's decision date
+end_field = "MATURITY"      # the next meeting's decision date
+
+[strip."USD-SOFR-MeetingOIS".generics]
+1 = "USSOSR1 Curncy"
+2 = "USSOSR2 Curncy"
+3 = "USSOSR3 Curncy"
+4 = "USSOSR4 Curncy"
+5 = "USSOSR5 Curncy"
+6 = "USSOSR6 Curncy"

@@ -1,0 +1,141 @@
+# NDS strips: non-deliverable swap quotes, settled in US dollars
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# An NDS par rate marks its floating index's projection against the dollar
+# curve and the offshore curve of its currency, both held: helixio solves the
+# projection, never the discount, from it.
+# scale turns Bloomberg's number into helixio's: 0.01 for a percent quote.
+
+# Every NDS strip is quoted in percent.
+# Stated once for the family; a strip may state its own, and an overlay may
+# restate the default.
+[defaults."NDS"]
+scale = 0.01
+
+# KRW: quarterly fixed against 91-day CD, settled in USD, Bloomberg's offshore
+# curve YCSW0205 ("KRW NDIRS Q (V 91D)"), 6M to 30Y. The curve's 3M member is
+# the CD fixing itself, in fixings/rates.toml, not a swap.
+[strip."KRW-CD-NDS".pillars]
+6M = "KWSWNIF Curncy"
+9M = "KWSWNII Curncy"
+1Y = "KWSWNI1 Curncy"
+2Y = "KWSWNI2 Curncy"
+3Y = "KWSWNI3 Curncy"
+4Y = "KWSWNI4 Curncy"
+5Y = "KWSWNI5 Curncy"
+6Y = "KWSWNI6 Curncy"
+7Y = "KWSWNI7 Curncy"
+8Y = "KWSWNI8 Curncy"
+9Y = "KWSWNI9 Curncy"
+10Y = "KWSWNI10 Curncy"
+12Y = "KWSWNI12 Curncy"
+15Y = "KWSWNI15 Curncy"
+20Y = "KWSWNI20 Curncy"
+25Y = "KWSWNI25 Curncy"
+30Y = "KWSWNI30 Curncy"
+
+# --- NDS strips no shipped recipe reads ---------------------------------------
+#
+# helixio's recipes for these currencies build the offshore curve from NDF
+# outrights and project nothing from an NDS, so these strips are for a recipe
+# of your own: one that names the strip as the index's projection.
+
+# INR: semi-annual fixed against overnight MIBOR compounded, settled in USD,
+# Bloomberg's offshore IRSWNI ladder, 6M to 10Y. The fixing is INR-MIBOR.
+[strip."INR-MIBOR-NDS".pillars]
+6M = "IRSWNIF Curncy"
+9M = "IRSWNII Curncy"
+1Y = "IRSWNI1 Curncy"
+2Y = "IRSWNI2 Curncy"
+3Y = "IRSWNI3 Curncy"
+4Y = "IRSWNI4 Curncy"
+5Y = "IRSWNI5 Curncy"
+7Y = "IRSWNI7 Curncy"
+10Y = "IRSWNI10 Curncy"
+
+# CNY: quarterly ACT/365 fixed against the 7-day repo rate (FR007) compounded,
+# settled in USD, Bloomberg's offshore CCSWNI ladder, 6M to 10Y. The fixing is
+# CNY-FR007-1W.
+[strip."CNY-REPO-NDS".pillars]
+6M = "CCSWNIF Curncy"
+9M = "CCSWNII Curncy"
+1Y = "CCSWNI1 Curncy"
+2Y = "CCSWNI2 Curncy"
+3Y = "CCSWNI3 Curncy"
+4Y = "CCSWNI4 Curncy"
+5Y = "CCSWNI5 Curncy"
+7Y = "CCSWNI7 Curncy"
+10Y = "CCSWNI10 Curncy"
+
+# TWD: quarterly ACT/365 fixed against 3M TAIBOR, settled in USD, Bloomberg's
+# offshore TDSWNI ladder (YCSW0203), 6M, then 1Y to 10Y: no 9M quote prices.
+# The fixing is TWD-TAIBOR-3M.
+[strip."TWD-TAIBOR-NDS".pillars]
+6M = "TDSWNIF Curncy"
+1Y = "TDSWNI1 Curncy"
+2Y = "TDSWNI2 Curncy"
+3Y = "TDSWNI3 Curncy"
+4Y = "TDSWNI4 Curncy"
+5Y = "TDSWNI5 Curncy"
+7Y = "TDSWNI7 Curncy"
+10Y = "TDSWNI10 Curncy"
+
+# CLP: semi-annual ACT/360 fixed against the ICP compounded, settled in USD,
+# Bloomberg's CHSWP ladder, 6M to 10Y; to 18M a single period. The fixing is
+# CLP-ICP.
+[strip."CLP-ICP-NDS".pillars]
+6M = "CHSWPF Curncy"
+9M = "CHSWPI Curncy"
+1Y = "CHSWP1 Curncy"
+18M = "CHSWP1F Curncy"
+2Y = "CHSWP2 Curncy"
+3Y = "CHSWP3 Curncy"
+4Y = "CHSWP4 Curncy"
+5Y = "CHSWP5 Curncy"
+7Y = "CHSWP7 Curncy"
+10Y = "CHSWP10 Curncy"
+
+# COP: quarterly ACT/360 fixed against overnight IBR compounded, settled in
+# USD, Bloomberg's CLSWIB ladder, 6M to 10Y; to 18M a single period. The fixing
+# is COP-IBR.
+[strip."COP-IBR-NDS".pillars]
+6M = "CLSWIBF Curncy"
+9M = "CLSWIBI Curncy"
+1Y = "CLSWIB1 Curncy"
+18M = "CLSWIB1F Curncy"
+2Y = "CLSWIB2 Curncy"
+3Y = "CLSWIB3 Curncy"
+4Y = "CLSWIB4 Curncy"
+5Y = "CLSWIB5 Curncy"
+7Y = "CLSWIB7 Curncy"
+10Y = "CLSWIB10 Curncy"
+
+# MYR: quarterly ACT/365 fixed against 3M KLIBOR, settled in USD, Bloomberg's
+# offshore MRSWNI ladder, 6M to 10Y. The fixing is MYR-KLIBOR-3M.
+[strip."MYR-KLIBOR-NDS".pillars]
+6M = "MRSWNIF Curncy"
+9M = "MRSWNII Curncy"
+1Y = "MRSWNI1 Curncy"
+2Y = "MRSWNI2 Curncy"
+3Y = "MRSWNI3 Curncy"
+4Y = "MRSWNI4 Curncy"
+5Y = "MRSWNI5 Curncy"
+7Y = "MRSWNI7 Curncy"
+10Y = "MRSWNI10 Curncy"
+
+# THB: semi-annual ACT/365 fixed against THOR compounded, settled in USD on the
+# THB01 rate, Bloomberg's offshore THOR OIS, the TBSWH ladder (YCSW0552), 6M to
+# 10Y. helixio has no THB NDF curve: a recipe of your own names the THB discount
+# it projects over, such as helixio's onshore THOR curve. The fixing is
+# THB-THOR, already mapped.
+[strip."THB-THOR-NDS".pillars]
+6M = "TBSWHF Curncy"
+9M = "TBSWHI Curncy"
+1Y = "TBSWH1 Curncy"
+2Y = "TBSWH2 Curncy"
+3Y = "TBSWH3 Curncy"
+4Y = "TBSWH4 Curncy"
+5Y = "TBSWH5 Curncy"
+7Y = "TBSWH7 Curncy"
+10Y = "TBSWH10 Curncy"

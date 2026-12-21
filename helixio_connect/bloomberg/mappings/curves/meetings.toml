@@ -1,0 +1,67 @@
+# Meeting strips: the overnight rate priced between central-bank meetings
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# The pillars are generic: the n-th meeting after the fetch date. Which meeting
+# that is, and when the next one is, is read from Bloomberg with the rate. Each
+# pillar is answered as the window from the day its decision takes effect to
+# the day the next one does. Where Bloomberg reports decision days, helixio's
+# rule for the bank gives that day: for the Fed the business day after the
+# decision, for the BoE the decision day. Where it reports the days decisions
+# take effect, as for the ECB, the strip says dates = "effective".
+#
+# Each strip covers six meetings.
+
+# Every meeting strip is quoted in percent.
+# Stated once for the family; a strip may state its own, and an overlay may
+# restate the default.
+[defaults."meeting-date OIS"]
+scale = 0.01
+
+[strip."USD-SOFR-MeetingOIS"]
+bank = "FED"
+start_field = "SW_EFF_DT"   # the meeting's decision date
+end_field = "MATURITY"      # the next meeting's decision date
+
+[strip."USD-SOFR-MeetingOIS".generics]
+1 = "USSOSR1 Curncy"
+2 = "USSOSR2 Curncy"
+3 = "USSOSR3 Curncy"
+4 = "USSOSR4 Curncy"
+5 = "USSOSR5 Curncy"
+6 = "USSOSR6 Curncy"
+
+# The Bank of England's MPC. Bloomberg reports the decision days, and a BoE
+# decision takes effect the day it is announced.
+[strip."GBP-SONIA-MeetingOIS"]
+bank = "BOE"
+start_field = "SW_EFF_DT"   # the meeting's decision date
+end_field = "MATURITY"      # the next meeting's decision date
+
+[strip."GBP-SONIA-MeetingOIS".generics]
+1 = "GPSF1A Curncy"
+2 = "GPSF2A Curncy"
+3 = "GPSF3A Curncy"
+4 = "GPSF4A Curncy"
+5 = "GPSF5A Curncy"
+6 = "GPSF6A Curncy"
+
+# The ECB. Bloomberg's ECB generics report the days decisions take effect (the
+# Wednesday after the decision), not the decision days, so they are used as
+# they stand: helixio's rule would move a Wednesday on a week. They move on to
+# the next meeting on the second business day after a decision, not the first,
+# which is what roll_days says; it matters only for a past date.
+[strip."EUR-ESTR-MeetingOIS"]
+bank = "ECB"
+dates = "effective"
+roll_days = 1
+start_field = "SW_EFF_DT"   # the day the meeting's decision takes effect
+end_field = "MATURITY"      # the day the next meeting's decision takes effect
+
+[strip."EUR-ESTR-MeetingOIS".generics]
+1 = "EESF1A Curncy"
+2 = "EESF2A Curncy"
+3 = "EESF3A Curncy"
+4 = "EESF4A Curncy"
+5 = "EESF5A Curncy"
+6 = "EESF6A Curncy"

@@ -1,0 +1,138 @@
+# Basis strips: cross-currency and tenor basis swap quotes
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# A basis pillar quotes basis points, so its scale is 0.0001.
+
+# Every basis strip is quoted in basis points.
+# Stated once for the family; a strip may state its own, and an overlay may
+# restate the default.
+[defaults."cross-currency swap"]
+scale = 0.0001
+
+# TRY: fixed lira against USD SOFR, quoted as the lira fixed rate in percent,
+# Bloomberg's TRYSAQ ladder, 1Y to 10Y. helixio's own TRY-under-USD recipe reads
+# this strip, but the mapping states TRY-CSA-USD from FX forwards in
+# curves/recipes.toml, which takes precedence; to build the lira from these
+# swaps, restate that recipe in your overlay with
+# discount = [["fixed_float_xccy", "TRY-USD-CCS"]].
+[strip."TRY-USD-CCS"]
+scale = 0.01
+
+[strip."TRY-USD-CCS".pillars]
+1Y = "TRYSAQ1 Curncy"
+2Y = "TRYSAQ2 Curncy"
+3Y = "TRYSAQ3 Curncy"
+4Y = "TRYSAQ4 Curncy"
+5Y = "TRYSAQ5 Curncy"
+7Y = "TRYSAQ7 Curncy"
+10Y = "TRYSAQ10 Curncy"
+
+[strip."EUR-USD-ESTR-SOFR-BASIS".pillars]
+2Y = "EUXOQQ2 Curncy"
+3Y = "EUXOQQ3 Curncy"
+4Y = "EUXOQQ4 Curncy"
+5Y = "EUXOQQ5 Curncy"
+7Y = "EUXOQQ7 Curncy"
+10Y = "EUXOQQ10 Curncy"
+15Y = "EUXOQQ15 Curncy"
+20Y = "EUXOQQ20 Curncy"
+30Y = "EUXOQQ30 Curncy"
+
+# CAD: CORRA against SOFR, mark-to-market, the spread on the CAD leg as the
+# template has it. Bloomberg's CDXOQQ ladder, 1Y to 30Y. For a recipe of your
+# own. No shipped recipe reads it.
+[strip."CAD-USD-CORRA-SOFR-BASIS".pillars]
+1Y = "CDXOQQ1 Curncy"
+18M = "CDXOQQ1F Curncy"
+2Y = "CDXOQQ2 Curncy"
+3Y = "CDXOQQ3 Curncy"
+4Y = "CDXOQQ4 Curncy"
+5Y = "CDXOQQ5 Curncy"
+6Y = "CDXOQQ6 Curncy"
+7Y = "CDXOQQ7 Curncy"
+8Y = "CDXOQQ8 Curncy"
+9Y = "CDXOQQ9 Curncy"
+10Y = "CDXOQQ10 Curncy"
+12Y = "CDXOQQ12 Curncy"
+15Y = "CDXOQQ15 Curncy"
+20Y = "CDXOQQ20 Curncy"
+25Y = "CDXOQQ25 Curncy"
+30Y = "CDXOQQ30 Curncy"
+
+# GBP: SONIA against SOFR, mark-to-market, the spread on the GBP leg as the
+# template has it. Bloomberg's BPXOQQ ladder, 1Y to 50Y. For a recipe of your
+# own: the shipped GBP-CSA-USD recipe builds from FX swaps, not this strip.
+[strip."GBP-USD-SONIA-SOFR-BASIS".pillars]
+1Y = "BPXOQQ1 Curncy"
+18M = "BPXOQQ1F Curncy"
+2Y = "BPXOQQ2 Curncy"
+3Y = "BPXOQQ3 Curncy"
+4Y = "BPXOQQ4 Curncy"
+5Y = "BPXOQQ5 Curncy"
+6Y = "BPXOQQ6 Curncy"
+7Y = "BPXOQQ7 Curncy"
+8Y = "BPXOQQ8 Curncy"
+9Y = "BPXOQQ9 Curncy"
+10Y = "BPXOQQ10 Curncy"
+12Y = "BPXOQQ12 Curncy"
+15Y = "BPXOQQ15 Curncy"
+20Y = "BPXOQQ20 Curncy"
+25Y = "BPXOQQ25 Curncy"
+30Y = "BPXOQQ30 Curncy"
+40Y = "BPXOQQ40 Curncy"
+50Y = "BPXOQQ50 Curncy"
+
+# Every tenor basis strip is quoted in basis points too.
+[defaults."tenor basis swap"]
+scale = 0.0001
+
+# EUR: ESTR plus the spread against 3M EURIBOR, both legs quarterly, the
+# spread on the ESTR leg as the template has it. Bloomberg's EEOBVC ladder,
+# 6M to 50Y. No shipped recipe reads it.
+[strip."EUR-ESTR-EURIBOR-BASIS".pillars]
+6M = "EEOBVCF Curncy"
+9M = "EEOBVCI Curncy"
+1Y = "EEOBVC1 Curncy"
+18M = "EEOBVC1F Curncy"
+2Y = "EEOBVC2 Curncy"
+3Y = "EEOBVC3 Curncy"
+4Y = "EEOBVC4 Curncy"
+5Y = "EEOBVC5 Curncy"
+6Y = "EEOBVC6 Curncy"
+7Y = "EEOBVC7 Curncy"
+8Y = "EEOBVC8 Curncy"
+9Y = "EEOBVC9 Curncy"
+10Y = "EEOBVC10 Curncy"
+12Y = "EEOBVC12 Curncy"
+15Y = "EEOBVC15 Curncy"
+20Y = "EEOBVC20 Curncy"
+25Y = "EEOBVC25 Curncy"
+30Y = "EEOBVC30 Curncy"
+40Y = "EEOBVC40 Curncy"
+50Y = "EEOBVC50 Curncy"
+
+# EUR: the 3s6s basis as the market quotes it, Bloomberg's "EUR BS (3M VS 6M)":
+# 3M EURIBOR plus the spread, quarterly, against 6M EURIBOR flat,
+# semi-annually. At the 17 tenors the 3M and 6M EURIBOR swap strips share,
+# 1Y to 50Y. The shipped EUR recipe does not read it: it builds 6M EURIBOR
+# from the 6M swaps. docs/mapping.md gives the overlay that builds it from 3M
+# EURIBOR and this basis instead.
+[strip."EUR-EURIBOR-3M-6M-BASIS".pillars]
+1Y = "EUBSV1 Curncy"
+2Y = "EUBSV2 Curncy"
+3Y = "EUBSV3 Curncy"
+4Y = "EUBSV4 Curncy"
+5Y = "EUBSV5 Curncy"
+6Y = "EUBSV6 Curncy"
+7Y = "EUBSV7 Curncy"
+8Y = "EUBSV8 Curncy"
+9Y = "EUBSV9 Curncy"
+10Y = "EUBSV10 Curncy"
+12Y = "EUBSV12 Curncy"
+15Y = "EUBSV15 Curncy"
+20Y = "EUBSV20 Curncy"
+25Y = "EUBSV25 Curncy"
+30Y = "EUBSV30 Curncy"
+40Y = "EUBSV40 Curncy"
+50Y = "EUBSV50 Curncy"

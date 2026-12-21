@@ -1,0 +1,13 @@
+# Deposit strips: the overnight rate at the front of a curve
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# The USD pillar is the published SOFR fixing, the same security the USD-SOFR
+# fixing series reads. It is the last print, one business day behind the fetch
+# date, taken as the overnight deposit rate.
+
+[strip."USD-SOFR-DEPO"]
+scale = 0.01
+
+[strip."USD-SOFR-DEPO".pillars]
+1D = "SOFRRATE Index"

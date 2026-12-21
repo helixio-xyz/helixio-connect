@@ -1,0 +1,29 @@
+# Deposit strips: the overnight rate at the front of a curve
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# Each pillar is a published overnight fixing (SOFR, SONIA, euro short-term
+# rate), the same security the fixing series reads. It is the last print, one
+# business day behind the fetch date, taken as the overnight deposit rate.
+#
+# A past date has no print until the next business morning. To let such a
+# market build from the latest earlier print, set deposit_carry_days under
+# [rules] in your overlay (3 covers a weekend); it is off here. See
+# docs/mapping.md.
+
+# Every deposit strip is quoted in percent.
+# Stated once for the family; a strip may state its own, and an overlay may
+# restate the default.
+[defaults."deposit"]
+scale = 0.01
+
+[strip."USD-SOFR-DEPO".pillars]
+1D = "SOFRRATE Index"
+
+# GBP and EUR: the published SONIA and euro short-term rate fixings, the same
+# securities the GBP-SONIA and EUR-ESTR fixing series read.
+[strip."GBP-SONIA-DEPO".pillars]
+1D = "SONIO/N Index"
+
+[strip."EUR-ESTR-DEPO".pillars]
+1D = "ESTRON Index"

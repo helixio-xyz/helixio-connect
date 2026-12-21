@@ -1,0 +1,72 @@
+# Recipes: how each shipped curve is built from the strips
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# A recipe names its strips by template. The strips are filed by kind: deposits
+# in deposits.toml, meeting-dated OIS in meetings.toml, futures in futures.toml,
+# OIS in ois.toml, IRS in irs.toml, basis in basis.toml, and FX forwards and NDF
+# outrights under fx/.
+#
+# USD is one curve from four kinds of quote: the overnight deposit, the FOMC
+# meetings, 3M SOFR futures, then OIS par swaps from 4Y.
+
+[[recipe]]
+key = "USD"
+currency = "USD"
+discount = [
+    ["deposit", "USD-SOFR-DEPO"],
+    ["policy", "USD-SOFR-MeetingOIS"],
+    ["futures", "USD-SOFR-3M-FUT"],
+    ["swaps", "USD-SOFR-OIS"],
+]
+projection = { SOFR = "telescoping" }
+
+[[recipe]]
+key = "EUR"
+currency = "EUR"
+discount = [["swaps", "EUR-ESTR-OIS"]]
+projection = { ESTR = "telescoping", EURIBOR = "EUR-EURIBOR-3M-IRS" }
+
+[[recipe]]
+key = "GBP"
+currency = "GBP"
+discount = [["swaps", "GBP-SONIA-OIS"]]
+projection = { SONIA = "telescoping" }
+
+# EUR discounted under USD collateral: FX forwards, then the ESTR/SOFR basis.
+[[recipe]]
+key = "EUR-CSA-USD"
+currency = "EUR"
+discount = [["fx_swaps", "EUR-USD-FXSWAP"], ["basis", "EUR-USD-ESTR-SOFR-BASIS"]]
+
+# EGP discounted under USD collateral: the curve implied by NDF outrights.
+# helixio ships this recipe itself for the other currencies in fx/ndf.toml
+# and has none for the Egyptian pound, so it is stated here.
+[[recipe]]
+key = "EGP-CSA-USD"
+currency = "EGP"
+discount = [["ndf", "EGP-USD-NDF"]]
+
+# GBP, JPY, ZAR and TRY discounted under USD collateral: FX forwards alone, the
+# strips in fx/forwards.toml. helixio's own TRY-under-USD recipe is built from
+# fixed-float cross-currency swaps, which this mapping does not carry; a market
+# fed by this source builds the lira from forwards instead, to three years.
+[[recipe]]
+key = "GBP-CSA-USD"
+currency = "GBP"
+discount = [["fx_swaps", "GBP-USD-FXSWAP"]]
+
+[[recipe]]
+key = "JPY-CSA-USD"
+currency = "JPY"
+discount = [["fx_swaps", "JPY-USD-FXSWAP"]]
+
+[[recipe]]
+key = "ZAR-CSA-USD"
+currency = "ZAR"
+discount = [["fx_swaps", "ZAR-USD-FXSWAP"]]
+
+[[recipe]]
+key = "TRY-CSA-USD"
+currency = "TRY"
+discount = [["fx_swaps", "TRY-USD-FXSWAP"]]

@@ -1,0 +1,57 @@
+# Additional NDF fixing series
+#
+# These series have not been matched to individual contracts.
+# Confirm the source and quote direction against the trade terms. GHS and
+# KES use central bank rates here, while their EMTA templates specify
+# WM/Refinitiv rates. See fixings/fx.toml for other currency pairs.
+
+[fixing]
+# Asia
+"FX-USDAZN" = { security = "AZN CBAZ Curncy", scale = 1 }
+"FX-USDCNH" = { security = "CNH TMAF Curncy", scale = 1 }
+"FX-USDHKD" = { security = "UHFNSPOT Index", scale = 1 }
+"FX-USDKZT" = { security = "KZT NBKZ Curncy", scale = 1 }
+"FX-USDLKR" = { security = "LKR CBSI Curncy", scale = 1 }
+"FX-USDMYR" = { security = "MYR BNMK Curncy", scale = 1 }
+"FX-USDPHP" = { security = "PHFRRATE Index", scale = 1 }
+"FX-USDPKR" = { security = "PKR SBPK Curncy", scale = 1 }
+"FX-USDTHB" = { security = "THB ABSI Curncy", scale = 1 }
+"FX-USDUZS" = { security = "UZS CBUZ Curncy", scale = 1 }
+"FX-USDVND" = { security = "VND SBVN Curncy", scale = 1 }
+
+# Latin America
+"FX-USDARS" = { security = "ARS MAEM Curncy", scale = 1 }
+"FX-USDCLP" = { security = "CLP BCCH Curncy", scale = 1 }
+"FX-USDCOP" = { security = "COP TRM Curncy", scale = 1 }
+"FX-USDCRC" = { security = "CRC CBCR Curncy", scale = 1 }
+"FX-USDDOP" = { security = "DOP CBDR Curncy", scale = 1 }
+"FX-USDGTQ" = { security = "GTQ BDEG Curncy", scale = 1 }
+"FX-USDMXN" = { security = "MXN BDEM Curncy", scale = 1 }
+"FX-USDPEN" = { security = "PEN SBSP Curncy", scale = 1 }
+"FX-USDPYG" = { security = "PYG CBPY Curncy", scale = 1 }
+"FX-USDUYU" = { security = "UYU CBUY Curncy", scale = 1 }
+"FX-USDVES" = { security = "VES DICO Curncy", scale = 1 }
+
+# Europe, the Middle East and Africa
+"FX-USDAOA" = { security = "AOA BNAO Curncy", scale = 1 }
+"FX-USDAMD" = { security = "AMD CBRA Curncy", scale = 1 }
+"FX-USDDZD" = { security = "DZD BADZ Curncy", scale = 1 }
+"FX-USDETB" = { security = "ETB NBET Curncy", scale = 1 }
+"FX-USDGHS" = { security = "GHS BOGH Curncy", scale = 1 }
+"FX-USDHUF" = { security = "HUF NBH Curncy", scale = 1 }
+"FX-EURHUF" = { security = "EURHUF NBH Curncy", scale = 1 }
+"FX-USDILS" = { security = "USDILS BOIJ Curncy", scale = 1 }
+"FX-USDKES" = { security = "KES CBKE Curncy", scale = 1 }
+"FX-USDLBP" = { security = "LBP BDLB Curncy", scale = 1 }
+"FX-USDMAD" = { security = "MAD CBOM Curncy", scale = 1 }
+"FX-USDMZN" = { security = "MZN BMMZ Curncy", scale = 1 }
+"FX-USDNGN" = { security = "NIGNNAFX Index", scale = 1 }
+"FX-USDPLN" = { security = "PLN NBP Curncy", scale = 1 }
+"FX-USDRUB" = { security = "RUB WMIS Curncy", scale = 1 }
+"FX-USDTZS" = { security = "TZS BOTZ Curncy", scale = 1 }
+"FX-USDTND" = { security = "TND CBTN Curncy", scale = 1 }
+"FX-USDUAH" = { security = "UAH NBUF Curncy", scale = 1 }
+"FX-USDUGX" = { security = "UGX BOUG Curncy", scale = 1 }
+"FX-USDXAF" = { security = "XAF BEAC Curncy", scale = 1 }
+"FX-USDXOF" = { security = "XOF BCEA Curncy", scale = 1 }
+"FX-USDZMW" = { security = "ZMW BOZM Curncy", scale = 1 }

@@ -1,0 +1,67 @@
+# FX spots among the G10 currencies, each in helixio's quotation
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+
+[fx]
+# The pairs of the shipped FX forwards read Bloomberg's BGN spot: the forward
+# points are quoted against it, so helixio's spot and the spot the points are
+# added to are one number. See fx/forwards.toml.
+"EUR/USD" = "EURUSD BGN Curncy"
+"USD/JPY" = "USDJPY BGN Curncy"
+"GBP/USD" = "GBPUSD BGN Curncy"
+"USD/CHF" = "USDCHF Curncy"
+"AUD/USD" = "AUDUSD Curncy"
+"NZD/USD" = "NZDUSD Curncy"
+"USD/CAD" = "USDCAD Curncy"
+"USD/SEK" = "USDSEK Curncy"
+"USD/NOK" = "USDNOK Curncy"
+"EUR/JPY" = "EURJPY Curncy"
+"EUR/GBP" = "EURGBP Curncy"
+"EUR/CHF" = "EURCHF Curncy"
+"EUR/AUD" = "EURAUD Curncy"
+"EUR/NZD" = "EURNZD Curncy"
+"EUR/CAD" = "EURCAD Curncy"
+"EUR/SEK" = "EURSEK Curncy"
+"EUR/NOK" = "EURNOK Curncy"
+"GBP/JPY" = "GBPJPY Curncy"
+"CHF/JPY" = "CHFJPY Curncy"
+"AUD/JPY" = "AUDJPY Curncy"
+"NZD/JPY" = "NZDJPY Curncy"
+"CAD/JPY" = "CADJPY Curncy"
+"SEK/JPY" = "SEKJPY Curncy"
+"NOK/JPY" = "NOKJPY Curncy"
+"GBP/CHF" = "GBPCHF Curncy"
+"GBP/AUD" = "GBPAUD Curncy"
+"GBP/NZD" = "GBPNZD Curncy"
+"GBP/CAD" = "GBPCAD Curncy"
+"GBP/SEK" = "GBPSEK Curncy"
+"GBP/NOK" = "GBPNOK Curncy"
+"AUD/CHF" = "AUDCHF Curncy"
+"NZD/CHF" = "NZDCHF Curncy"
+"CAD/CHF" = "CADCHF Curncy"
+"CHF/SEK" = "CHFSEK Curncy"
+"CHF/NOK" = "CHFNOK Curncy"
+"AUD/NZD" = "AUDNZD Curncy"
+"AUD/CAD" = "AUDCAD Curncy"
+"AUD/SEK" = "AUDSEK Curncy"
+"AUD/NOK" = "AUDNOK Curncy"
+"NZD/CAD" = "NZDCAD Curncy"
+"NZD/SEK" = "NZDSEK Curncy"
+"NZD/NOK" = "NZDNOK Curncy"
+"CAD/SEK" = "CADSEK Curncy"
+"CAD/NOK" = "CADNOK Curncy"
+"NOK/SEK" = "NOKSEK Curncy"
+
+# The currencies of the shipped NDF strips, each against USD. This is the
+# onshore spot, which is the pair helixio asks for beside an NDF strip.
+"USD/KRW" = "USDKRW Curncy"
+"USD/INR" = "USDINR Curncy"
+"USD/TWD" = "USDTWD Curncy"
+"USD/BRL" = "USDBRL Curncy"
+"USD/CNY" = "USDCNY Curncy"
+"USD/IDR" = "USDIDR Curncy"
+"USD/EGP" = "USDEGP Curncy"
+
+# The other currencies of the shipped FX forwards, BGN as above.
+"USD/ZAR" = "USDZAR BGN Curncy"
+"USD/TRY" = "USDTRY BGN Curncy"

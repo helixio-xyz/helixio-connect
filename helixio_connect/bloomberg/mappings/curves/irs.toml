@@ -1,0 +1,175 @@
+# IRS strips: fixed-for-floating swap quotes against a term index
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# scale turns Bloomberg's number into helixio's: 0.01 for a percent quote.
+
+# Every IRS strip is quoted in percent.
+# Stated once for the family; a strip may state its own, and an overlay may
+# restate the default.
+[defaults."IRS"]
+scale = 0.01
+
+[strip."EUR-EURIBOR-3M-IRS".pillars]
+1Y = "EUSW1V3 Curncy"
+2Y = "EUSW2V3 Curncy"
+3Y = "EUSW3V3 Curncy"
+4Y = "EUSW4V3 Curncy"
+5Y = "EUSW5V3 Curncy"
+6Y = "EUSW6V3 Curncy"
+7Y = "EUSW7V3 Curncy"
+8Y = "EUSW8V3 Curncy"
+9Y = "EUSW9V3 Curncy"
+10Y = "EUSW10V3 Curncy"
+12Y = "EUSW12V3 Curncy"
+15Y = "EUSW15V3 Curncy"
+20Y = "EUSW20V3 Curncy"
+25Y = "EUSW25V3 Curncy"
+30Y = "EUSW30V3 Curncy"
+40Y = "EUSW40V3 Curncy"
+50Y = "EUSW50V3 Curncy"
+
+# 6M EURIBOR: Bloomberg's "EUR SWAP ANN (VS 6M)", annual 30/360 fixed against
+# semi-annual 6M EURIBOR. Bloomberg's own 6M curve (YCSW0045) starts from the
+# fixing and FRAs out to 18M; a strip holds swaps only, so this one starts at
+# the 1Y swap, as the 3M strip does, and the curve's front rests on it.
+# The tenors are the 3M strip's, so the two curves share pillars. EUSA also
+# prices 18M (EUSA1F), 11Y, 35Y and 45Y, left out for that reason.
+[strip."EUR-EURIBOR-6M-IRS".pillars]
+1Y = "EUSA1 Curncy"
+2Y = "EUSA2 Curncy"
+3Y = "EUSA3 Curncy"
+4Y = "EUSA4 Curncy"
+5Y = "EUSA5 Curncy"
+6Y = "EUSA6 Curncy"
+7Y = "EUSA7 Curncy"
+8Y = "EUSA8 Curncy"
+9Y = "EUSA9 Curncy"
+10Y = "EUSA10 Curncy"
+12Y = "EUSA12 Curncy"
+15Y = "EUSA15 Curncy"
+20Y = "EUSA20 Curncy"
+25Y = "EUSA25 Curncy"
+30Y = "EUSA30 Curncy"
+40Y = "EUSA40 Curncy"
+50Y = "EUSA50 Curncy"
+
+# AUD: semi-annual fixed against 6M BBSW, Bloomberg's ADSWAP ladder, 1Y to
+# 30Y. For a recipe of your own: no shipped recipe reads it. The market
+# quotes 1Y to 3Y against 3M BBSW quarterly; Bloomberg's 6M quotes for those
+# tenors are kept, so the strip has one convention end to end.
+[strip."AUD-BBSW-6M-IRS".pillars]
+1Y = "ADSWAP1 Curncy"
+2Y = "ADSWAP2 Curncy"
+3Y = "ADSWAP3 Curncy"
+4Y = "ADSWAP4 Curncy"
+5Y = "ADSWAP5 Curncy"
+6Y = "ADSWAP6 Curncy"
+7Y = "ADSWAP7 Curncy"
+8Y = "ADSWAP8 Curncy"
+9Y = "ADSWAP9 Curncy"
+10Y = "ADSWAP10 Curncy"
+12Y = "ADSWAP12 Curncy"
+15Y = "ADSWAP15 Curncy"
+20Y = "ADSWAP20 Curncy"
+25Y = "ADSWAP25 Curncy"
+30Y = "ADSWAP30 Curncy"
+
+# SEK: annual 30/360 fixed against 3M STIBOR, Bloomberg's SKSW ladder, 1Y to
+# 40Y. No shipped recipe reads it.
+[strip."SEK-STIBOR-3M-IRS".pillars]
+1Y = "SKSW1 Curncy"
+18M = "SKSW1F Curncy"
+2Y = "SKSW2 Curncy"
+3Y = "SKSW3 Curncy"
+4Y = "SKSW4 Curncy"
+5Y = "SKSW5 Curncy"
+6Y = "SKSW6 Curncy"
+7Y = "SKSW7 Curncy"
+8Y = "SKSW8 Curncy"
+9Y = "SKSW9 Curncy"
+10Y = "SKSW10 Curncy"
+12Y = "SKSW12 Curncy"
+15Y = "SKSW15 Curncy"
+20Y = "SKSW20 Curncy"
+25Y = "SKSW25 Curncy"
+30Y = "SKSW30 Curncy"
+40Y = "SKSW40 Curncy"
+
+# HKD: quarterly ACT/365 fixed against 3M HIBOR, Bloomberg's HDSW ladder, 6M
+# to 20Y. For a recipe of your own: no shipped recipe reads it. helixio's HKD
+# recipe is HONIA swaps, which Bloomberg prices only to 1Y, so it is not
+# shipped; a recipe of your own can take these swaps as its discount and
+# HIBOR projection at once. The strip omits 1M, 3M, 8Y and 9Y.
+[strip."HKD-HIBOR-3M-IRS".pillars]
+6M = "HDSWF Curncy"
+9M = "HDSWI Curncy"
+1Y = "HDSW1 Curncy"
+18M = "HDSW1F Curncy"
+2Y = "HDSW2 Curncy"
+3Y = "HDSW3 Curncy"
+4Y = "HDSW4 Curncy"
+5Y = "HDSW5 Curncy"
+6Y = "HDSW6 Curncy"
+7Y = "HDSW7 Curncy"
+10Y = "HDSW10 Curncy"
+12Y = "HDSW12 Curncy"
+15Y = "HDSW15 Curncy"
+20Y = "HDSW20 Curncy"
+
+# ZAR: quarterly ACT/365 fixed against 3M JIBAR, Bloomberg's SASW ladder (curve
+# YCSW0018), 1Y to 30Y. The ZAR recipe in recipes.toml projects JIBAR off these
+# swaps over the ZARONIA discount.
+[strip."ZAR-JIBAR-3M-IRS".pillars]
+1Y = "SASW1 Curncy"
+2Y = "SASW2 Curncy"
+3Y = "SASW3 Curncy"
+4Y = "SASW4 Curncy"
+5Y = "SASW5 Curncy"
+6Y = "SASW6 Curncy"
+7Y = "SASW7 Curncy"
+8Y = "SASW8 Curncy"
+9Y = "SASW9 Curncy"
+10Y = "SASW10 Curncy"
+12Y = "SASW12 Curncy"
+15Y = "SASW15 Curncy"
+20Y = "SASW20 Curncy"
+25Y = "SASW25 Curncy"
+30Y = "SASW30 Curncy"
+
+# CNH: quarterly ACT/360 fixed against 3M CNH HIBOR, Bloomberg's CGSWH ladder,
+# 1Y to 10Y. For a recipe of your own: no shipped recipe reads it, and helixio
+# ships no CNH discount curve.
+[strip."CNH-HIBOR-3M-IRS".pillars]
+1Y = "CGSWH1 Curncy"
+2Y = "CGSWH2 Curncy"
+3Y = "CGSWH3 Curncy"
+4Y = "CGSWH4 Curncy"
+5Y = "CGSWH5 Curncy"
+7Y = "CGSWH7 Curncy"
+10Y = "CGSWH10 Curncy"
+
+# CNY: quarterly fixed against 3M SHIBOR, onshore, Bloomberg's CCSHO ladder,
+# 6M to 10Y. For a recipe of your own: helixio's CNY curves are offshore, built
+# from NDF outrights.
+[strip."CNY-SHIBOR-3M-IRS".pillars]
+6M = "CCSHOF Curncy"
+9M = "CCSHOI Curncy"
+1Y = "CCSHO1 Curncy"
+2Y = "CCSHO2 Curncy"
+3Y = "CCSHO3 Curncy"
+4Y = "CCSHO4 Curncy"
+5Y = "CCSHO5 Curncy"
+7Y = "CCSHO7 Curncy"
+10Y = "CCSHO10 Curncy"
+
+# SAR: annual ACT/360 fixed against 3M SAIBOR, Bloomberg's SRSW ladder, 1Y to
+# 10Y. For a recipe of your own: helixio ships no SAR curve.
+[strip."SAR-SAIBOR-3M-IRS".pillars]
+1Y = "SRSW1 Curncy"
+2Y = "SRSW2 Curncy"
+3Y = "SRSW3 Curncy"
+4Y = "SRSW4 Curncy"
+5Y = "SRSW5 Curncy"
+7Y = "SRSW7 Curncy"
+10Y = "SRSW10 Curncy"

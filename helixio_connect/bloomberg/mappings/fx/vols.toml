@@ -1,0 +1,31 @@
+# FX vol surfaces: the smile quotes of an FX option market, by tenor
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# A vol strip is on helixio's FX vol template for the pair, which states what
+# the numbers mean: the delta convention, the ATM, the butterfly form, how a
+# tenor becomes an expiry and a delivery date, and how option time is counted.
+# The strip states only where the numbers are: one security per tenor and per
+# quote the template takes, written here as one pattern. {tenor} is the tenor
+# as listed, {quote} Bloomberg's code for the quote:
+#
+#     ATM vol            V      EURUSDV3M BGN Curncy
+#     25-delta RR        25R    EURUSD25R3M BGN Curncy
+#     25-delta BF        25B    EURUSD25B3M BGN Curncy
+#     10-delta RR        10R    EURUSD10R3M BGN Curncy
+#     10-delta BF        10B    EURUSD10B3M BGN Curncy
+#
+# Bloomberg quotes vols in vol points, so the scale is 0.01. The one-year
+# pillar is Bloomberg's 1Y ticker (EURUSDV1Y), not 12M as for the forwards.
+#
+# UNVERIFIED: whether Bloomberg's BGN butterflies are smile butterflies, which
+# EUR-USD-FXVOL states, or broker (market-strangle) butterflies. The two agree
+# near the money and differ at the wings: until this is confirmed, the 25- and
+# 10-delta wing vols may be misplaced by a few tenths of a vol point.
+#
+# The template stops at one year: beyond it EUR/USD quotes forward delta.
+
+[strip."EUR-USD-FXVOL"]
+scale = 0.01
+security = "EURUSD{quote}{tenor} BGN Curncy"
+tenors = ["1W", "2W", "1M", "2M", "3M", "6M", "9M", "1Y"]

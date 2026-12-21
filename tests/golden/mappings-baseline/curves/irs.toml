@@ -1,0 +1,27 @@
+# IRS strips: fixed-for-floating swap quotes against a term index
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# scale turns Bloomberg's number into helixio's: 0.01 for a percent quote.
+
+[strip."EUR-EURIBOR-3M-IRS"]
+scale = 0.01
+
+[strip."EUR-EURIBOR-3M-IRS".pillars]
+1Y = "EUSW1V3 Curncy"
+2Y = "EUSW2V3 Curncy"
+3Y = "EUSW3V3 Curncy"
+4Y = "EUSW4V3 Curncy"
+5Y = "EUSW5V3 Curncy"
+6Y = "EUSW6V3 Curncy"
+7Y = "EUSW7V3 Curncy"
+8Y = "EUSW8V3 Curncy"
+9Y = "EUSW9V3 Curncy"
+10Y = "EUSW10V3 Curncy"
+12Y = "EUSW12V3 Curncy"
+15Y = "EUSW15V3 Curncy"
+20Y = "EUSW20V3 Curncy"
+25Y = "EUSW25V3 Curncy"
+30Y = "EUSW30V3 Curncy"
+40Y = "EUSW40V3 Curncy"
+50Y = "EUSW50V3 Curncy"

@@ -1,0 +1,105 @@
+# Securities: equities, listed futures and bonds
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+
+# --- Rules -------------------------------------------------------------------
+
+[rules]
+# An equity name with no [[equity]] row is sent with this yellow key appended,
+# so a book that names an equity by its Bloomberg ticker ("AAPL US") needs no row.
+equity_yellow_key = "Equity"
+# A bond identifier Bloomberg knows neither as an ISIN nor as a FIGI is sent as
+# a ticker. One that already ends in a yellow key is sent as written. Otherwise
+# each of these is tried, in this order, in one request.
+bond_yellow_keys = ["Govt", "Corp"]
+# The field a bond's clean price per 100 face is read from.
+bond_quote_field = "PX_LAST"
+# To price every bond from one source, name it here, for example:
+# bond_pricing_source = "BGN"
+
+# --- Listed futures: one row per contract family -------------------------------
+#
+# family is helixio's contract code without its year and month. In security,
+# {month} becomes the month letter (H for March) and {year} the last digit of
+# the year, so CBOT-ZN-2027-03 is asked as "TYH7 Comdty".
+
+[[future]]
+family = "CBOT-ZT"
+security = "TU{month}{year} Comdty"
+
+[[future]]
+family = "CBOT-ZF"
+security = "FV{month}{year} Comdty"
+
+[[future]]
+family = "CBOT-ZN"
+security = "TY{month}{year} Comdty"
+
+[[future]]
+family = "CBOT-TN"
+security = "UXY{month}{year} Comdty"
+
+[[future]]
+family = "CBOT-ZB"
+security = "US{month}{year} Comdty"
+
+[[future]]
+family = "CBOT-UB"
+security = "WN{month}{year} Comdty"
+
+# --- Bond reference fields ------------------------------------------------------
+#
+# The Bloomberg field each piece of bond reference data is read from.
+
+[bond_fields]
+isin = "ID_ISIN"
+figi = "ID_BB_GLOBAL"
+description = "SECURITY_DES"
+currency = "CRNCY"
+coupon = "CPN"
+frequency = "CPN_FREQ"
+day_count = "DAY_CNT_DES"
+accrual_start = "INT_ACC_DT"
+issue = "ISSUE_DT"
+first_coupon = "FIRST_CPN_DT"
+maturity = "MATURITY"
+settlement_days = "DAYS_TO_SETTLE"
+calc_type = "CALC_TYP"
+calc_type_description = "CALC_TYP_DES"
+redemption = "REDEMP_VAL"
+callable = "CALLABLE"
+floater = "FLOATER"
+inflation_linked = "INFLATION_LINKED_INDICATOR"
+sinkable = "SINKABLE"
+
+# --- Equity reference columns -----------------------------------------------------
+#
+# The columns of `equity_reference`, and the field each is read from.
+
+[equity_reference]
+security = "PARSEKYABLE_DES"
+currency = "CRNCY"
+exchange = "EXCH_CODE"
+country = "COUNTRY_ISO"
+sector = "GICS_SECTOR_NAME"
+
+# --- Translation tables -------------------------------------------------------------
+#
+# Bloomberg's descriptions on the left, helixio's vocabulary on the right. A bond
+# whose description has no entry here is refused with the reason, never
+# approximated. Add an entry only after scripts/verify_mapping.py shows a bond
+# of that kind repricing its Bloomberg yield.
+
+[day_count]
+"ACT/ACT" = "ACT/ACT.ICMA"
+
+[frequency]
+1 = "12M"
+2 = "6M"
+
+# Map Bloomberg calculation types to Helixio codes.
+[calc_type]
+1 = 1     # US Treasury street convention
+26 = 26   # UK gilts (DMO method)
+60 = 60   # German government bonds
+89 = 89   # French government bonds

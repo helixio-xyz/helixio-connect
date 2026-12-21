@@ -1,0 +1,245 @@
+# NDF outrights: the strips of the curves implied by non-deliverable forwards
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# Each strip marks a currency's discount curve under USD collateral, which is
+# the curve a USD-settled non-deliverable forward values on. helixio ships the
+# recipe for each of these currencies but EGP and PEN, whose recipes are in
+# curves/recipes.toml.
+#
+# Every security is Bloomberg's outright ticker, the one with the plus sign.
+# The ticker without it returns points or an outright according to the
+# Terminal's forward-quote setting, and an NDF strip takes outrights only.
+# pair names the spot the verification compares the outright with.
+
+# An NDF outright is taken as quoted.
+# Stated once for the family; a strip may state its own, and an overlay may
+# restate the default.
+[defaults."NDF"]
+scale = 1.0
+
+[strip."KRW-USD-NDF"]
+pair = "USD/KRW"
+
+[strip."KRW-USD-NDF".pillars]
+1W = "KWN+1W Curncy"
+1M = "KWN+1M Curncy"
+2M = "KWN+2M Curncy"
+3M = "KWN+3M Curncy"
+6M = "KWN+6M Curncy"
+9M = "KWN+9M Curncy"
+1Y = "KWN+12M Curncy"
+2Y = "KWN+2Y Curncy"
+
+[strip."INR-USD-NDF"]
+pair = "USD/INR"
+
+[strip."INR-USD-NDF".pillars]
+1W = "IRN+1W Curncy"
+1M = "IRN+1M Curncy"
+2M = "IRN+2M Curncy"
+3M = "IRN+3M Curncy"
+6M = "IRN+6M Curncy"
+9M = "IRN+9M Curncy"
+1Y = "IRN+12M Curncy"
+2Y = "IRN+2Y Curncy"
+
+[strip."TWD-USD-NDF"]
+pair = "USD/TWD"
+
+[strip."TWD-USD-NDF".pillars]
+1W = "NTN+1W Curncy"
+1M = "NTN+1M Curncy"
+2M = "NTN+2M Curncy"
+3M = "NTN+3M Curncy"
+6M = "NTN+6M Curncy"
+9M = "NTN+9M Curncy"
+1Y = "NTN+12M Curncy"
+2Y = "NTN+2Y Curncy"
+
+[strip."BRL-USD-NDF"]
+pair = "USD/BRL"
+
+[strip."BRL-USD-NDF".pillars]
+# Bloomberg carries no one-week outright for the real.
+1M = "BCN+1M Curncy"
+2M = "BCN+2M Curncy"
+3M = "BCN+3M Curncy"
+6M = "BCN+6M Curncy"
+9M = "BCN+9M Curncy"
+1Y = "BCN+12M Curncy"
+2Y = "BCN+2Y Curncy"
+
+[strip."CNY-USD-NDF"]
+pair = "USD/CNY"
+
+[strip."CNY-USD-NDF".pillars]
+1W = "CCN+1W Curncy"
+1M = "CCN+1M Curncy"
+2M = "CCN+2M Curncy"
+3M = "CCN+3M Curncy"
+6M = "CCN+6M Curncy"
+9M = "CCN+9M Curncy"
+1Y = "CCN+12M Curncy"
+2Y = "CCN+2Y Curncy"
+
+[strip."IDR-USD-NDF"]
+pair = "USD/IDR"
+
+[strip."IDR-USD-NDF".pillars]
+1W = "IHN+1W Curncy"
+1M = "IHN+1M Curncy"
+2M = "IHN+2M Curncy"
+3M = "IHN+3M Curncy"
+6M = "IHN+6M Curncy"
+9M = "IHN+9M Curncy"
+1Y = "IHN+12M Curncy"
+2Y = "IHN+2Y Curncy"
+
+[strip."EGP-USD-NDF"]
+pair = "USD/EGP"
+
+[strip."EGP-USD-NDF".pillars]
+1W = "EPN+1W Curncy"
+1M = "EPN+1M Curncy"
+2M = "EPN+2M Curncy"
+3M = "EPN+3M Curncy"
+6M = "EPN+6M Curncy"
+9M = "EPN+9M Curncy"
+1Y = "EPN+12M Curncy"
+2Y = "EPN+2Y Curncy"
+
+# CLP uses CHN+ outrights at 1M, 2M and 1Y. Without the plus sign the
+# quote format depends on the Terminal settings. If 2M is missing, the
+# curve interpolates between 1M and 1Y.
+[strip."CLP-USD-NDF"]
+pair = "USD/CLP"
+
+[strip."CLP-USD-NDF".pillars]
+1M = "CHN+1M Curncy"
+2M = "CHN+2M Curncy"
+1Y = "CHN+12M Curncy"
+
+[strip."COP-USD-NDF"]
+pair = "USD/COP"
+
+[strip."COP-USD-NDF".pillars]
+1W = "CLN+1W Curncy"
+1M = "CLN+1M Curncy"
+2M = "CLN+2M Curncy"
+3M = "CLN+3M Curncy"
+6M = "CLN+6M Curncy"
+9M = "CLN+9M Curncy"
+1Y = "CLN+12M Curncy"
+2Y = "CLN+2Y Curncy"
+
+[strip."MYR-USD-NDF"]
+pair = "USD/MYR"
+
+[strip."MYR-USD-NDF".pillars]
+1W = "MRN+1W Curncy"
+1M = "MRN+1M Curncy"
+2M = "MRN+2M Curncy"
+3M = "MRN+3M Curncy"
+6M = "MRN+6M Curncy"
+9M = "MRN+9M Curncy"
+1Y = "MRN+12M Curncy"
+2Y = "MRN+2Y Curncy"
+
+[strip."PHP-USD-NDF"]
+pair = "USD/PHP"
+
+[strip."PHP-USD-NDF".pillars]
+1W = "PPN+1W Curncy"
+1M = "PPN+1M Curncy"
+2M = "PPN+2M Curncy"
+3M = "PPN+3M Curncy"
+6M = "PPN+6M Curncy"
+9M = "PPN+9M Curncy"
+1Y = "PPN+12M Curncy"
+2Y = "PPN+2Y Curncy"
+
+# PEN: helixio has no recipe for the sol, so curves/recipes.toml states it.
+# 1W to 1Y: PSN+2Y does not price.
+[strip."PEN-USD-NDF"]
+pair = "USD/PEN"
+
+[strip."PEN-USD-NDF".pillars]
+1W = "PSN+1W Curncy"
+1M = "PSN+1M Curncy"
+2M = "PSN+2M Curncy"
+3M = "PSN+3M Curncy"
+6M = "PSN+6M Curncy"
+9M = "PSN+9M Curncy"
+1Y = "PSN+12M Curncy"
+
+# --- Frontier and thinner NDFs, each with a recipe in curves/recipes.toml -----
+#
+# helixio has no recipe for these currencies. Bloomberg's outrights are thin
+# here: the strips run 1M to 1Y, with no 1W or 2Y.
+
+[strip."ARS-USD-NDF"]
+pair = "USD/ARS"
+
+[strip."ARS-USD-NDF".pillars]
+1M = "APN+1M Curncy"
+2M = "APN+2M Curncy"
+3M = "APN+3M Curncy"
+6M = "APN+6M Curncy"
+9M = "APN+9M Curncy"
+1Y = "APN+12M Curncy"
+
+[strip."KZT-USD-NDF"]
+pair = "USD/KZT"
+
+[strip."KZT-USD-NDF".pillars]
+1M = "KTN+1M Curncy"
+2M = "KTN+2M Curncy"
+3M = "KTN+3M Curncy"
+6M = "KTN+6M Curncy"
+9M = "KTN+9M Curncy"
+1Y = "KTN+12M Curncy"
+
+[strip."VND-USD-NDF"]
+pair = "USD/VND"
+
+[strip."VND-USD-NDF".pillars]
+1M = "VDN+1M Curncy"
+2M = "VDN+2M Curncy"
+3M = "VDN+3M Curncy"
+6M = "VDN+6M Curncy"
+9M = "VDN+9M Curncy"
+1Y = "VDN+12M Curncy"
+
+[strip."NGN-USD-NDF"]
+pair = "USD/NGN"
+
+[strip."NGN-USD-NDF".pillars]
+1M = "NNN+1M Curncy"
+2M = "NNN+2M Curncy"
+3M = "NNN+3M Curncy"
+6M = "NNN+6M Curncy"
+9M = "NNN+9M Curncy"
+1Y = "NNN+12M Curncy"
+
+[strip."UAH-USD-NDF"]
+pair = "USD/UAH"
+
+[strip."UAH-USD-NDF".pillars]
+1M = "UKN+1M Curncy"
+2M = "UKN+2M Curncy"
+3M = "UKN+3M Curncy"
+6M = "UKN+6M Curncy"
+9M = "UKN+9M Curncy"
+1Y = "UKN+12M Curncy"
+
+[strip."KES-USD-NDF"]
+pair = "USD/KES"
+
+[strip."KES-USD-NDF".pillars]
+1M = "KSN+1M Curncy"
+2M = "KSN+2M Curncy"
+3M = "KSN+3M Curncy"
+6M = "KSN+6M Curncy"
+9M = "KSN+9M Curncy"
+1Y = "KSN+12M Curncy"

@@ -1,0 +1,334 @@
+# Securities: equities, listed futures and bonds
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+
+# --- Rules -------------------------------------------------------------------
+
+[rules]
+# An equity name with no [[equity]] row is sent with this yellow key appended,
+# so a book that names an equity by its Bloomberg ticker ("AAPL US") needs no row.
+equity_yellow_key = "Equity"
+# A bond identifier Bloomberg knows neither as an ISIN nor as a FIGI is sent as
+# a ticker. One that already ends in a yellow key is sent as written. Otherwise
+# each of these is tried, in this order, in one request.
+bond_yellow_keys = ["Govt", "Corp"]
+# The field a bond's clean price per 100 face is read from.
+bond_quote_field = "PX_LAST"
+# To price every bond from one source, name it here, for example:
+# bond_pricing_source = "BGN"
+# A bond flagged callable, with a fixed coupon, is answered with its call
+# schedule when every call is dated and priced: a par call near maturity, an
+# early par call or a ladder of calls. It is booked as the bullet with those
+# calls; its quoted yield is the yield to worst over them. The make-whole is
+# not read. false refuses every callable bond.
+bond_answer_callables = true
+# The bulk field a callable bond's call schedule is read from, one request per
+# callable bond. Bullets are never asked for it.
+bond_call_schedule_field = "CALL_SCHEDULE"
+# The bulk field a bond's coupon dates are read from, one request per bond,
+# where no rule reproduces them: a stepped bond off its chain, or a first coupon
+# off the schedule generated back from maturity (R2048 pays on 28 February in
+# leap years). Every other bond is never asked for it.
+bond_cash_flow_field = "DES_CASH_FLOW"
+# A bond whose coupon steps up or down on set dates: Bloomberg's coupon type
+# says "STEP CPN", or its calculation type is one of these. Its schedule is read
+# from this bulk field, one request per such bond, and booked as coupon steps.
+bond_step_schedule_field = "MULTI_CPN_SCHEDULE"
+bond_step_calc_types = ["1311"]
+# The bulk field a sinking-fund bond's schedule is read from, one request per
+# sinkable bond. Amounts above 100 are currency of the whole issue.
+bond_sink_schedule_field = "SINK_SCHEDULE"
+
+# --- Listed futures: one row per contract family -------------------------------
+#
+# family is helixio's contract code without its year and month. In security,
+# {month} becomes the month letter (H for March) and {year} the last digit of
+# the year, so CBOT-ZN-2027-03 is asked as "TYH7 Comdty".
+
+[[future]]
+family = "CBOT-ZT"
+security = "TU{month}{year} Comdty"
+
+[[future]]
+family = "CBOT-ZF"
+security = "FV{month}{year} Comdty"
+
+[[future]]
+family = "CBOT-ZN"
+security = "TY{month}{year} Comdty"
+
+[[future]]
+family = "CBOT-TN"
+security = "UXY{month}{year} Comdty"
+
+[[future]]
+family = "CBOT-ZB"
+security = "US{month}{year} Comdty"
+
+[[future]]
+family = "CBOT-UB"
+security = "WN{month}{year} Comdty"
+
+# Eurex: the German Schatz, Bobl, Bund and Buxl, and the French OAT and
+# Italian BTP futures, the underlyings of helixio's Eurex bond-future options.
+[[future]]
+family = "EUREX-FGBS"
+security = "DU{month}{year} Comdty"
+
+[[future]]
+family = "EUREX-FGBM"
+security = "OE{month}{year} Comdty"
+
+[[future]]
+family = "EUREX-FGBL"
+security = "RX{month}{year} Comdty"
+
+[[future]]
+family = "EUREX-FGBX"
+security = "UB{month}{year} Comdty"
+
+[[future]]
+family = "EUREX-FOAT"
+security = "OAT{month}{year} Comdty"
+
+[[future]]
+family = "EUREX-FBTP"
+security = "IK{month}{year} Comdty"
+
+# ICE: the Long Gilt, the underlying of helixio's ICE gilt option. Bloomberg's
+# root is "G" followed by a space.
+[[future]]
+family = "ICE-R"
+security = "G {month}{year} Comdty"
+
+# --- Bond reference fields ------------------------------------------------------
+#
+# The Bloomberg field each piece of bond reference data is read from.
+
+[bond_fields]
+isin = "ID_ISIN"
+figi = "ID_BB_GLOBAL"
+description = "SECURITY_DES"
+currency = "CRNCY"
+coupon = "CPN"
+frequency = "CPN_FREQ"
+day_count = "DAY_CNT_DES"
+accrual_start = "INT_ACC_DT"
+issue = "ISSUE_DT"
+first_coupon = "FIRST_CPN_DT"
+# Read only to check coupon dates taken from the cash-flow field.
+previous_coupon = "PREV_CPN_DT"
+# The last regular coupon before an odd last period (calc type 373).
+penultimate_coupon = "PENULTIMATE_CPN_DT"
+# A callable bond's next call: after every listed call, the bond is callable at
+# any time, and its next call (after notice) is stated as one more call, as
+# Bloomberg works out its yield to worst.
+next_call = "NXT_CALL_DT"
+next_call_price = "NXT_CALL_PX"
+maturity = "MATURITY"
+settlement_days = "DAYS_TO_SETTLE"
+calc_type = "CALC_TYP"
+calc_type_description = "CALC_TYP_DES"
+redemption = "REDEMP_VAL"
+callable = "CALLABLE"
+coupon_type = "CPN_TYP"
+perpetual = "IS_PERPETUAL"
+floater = "FLOATER"
+inflation_linked = "INFLATION_LINKED_INDICATOR"
+# An inflation-linked bond's index, by Bloomberg's name, and the index level its
+# flows are scaled against.
+reference_index = "REFERENCE_INDEX"
+base_index = "BASE_CPI"
+sinkable = "SINKABLE"
+# A sinking-fund bond's issue size, to read its sinking amounts per 100.
+amount_issued = "AMT_ISSUED"
+# Fixed-to-floating switch date, index and margin in basis points.
+switch_date = "COUPON_TYPE_RESET_DATE"
+floating_index = "RESET_IDX"
+floating_margin = "FLT_SPREAD"
+
+# --- Equity reference columns -----------------------------------------------------
+#
+# The columns of `equity_reference`, and the field each is read from.
+
+[equity_reference]
+security = "PARSEKYABLE_DES"
+currency = "CRNCY"
+exchange = "EXCH_CODE"
+country = "COUNTRY_ISO"
+sector = "GICS_SECTOR_NAME"
+
+# --- Translation tables -------------------------------------------------------------
+#
+# Bloomberg's descriptions on the left, helixio's vocabulary on the right. A bond
+# whose description has no entry here is refused with the reason, never
+# approximated. Add an entry only after scripts/verify_mapping.py shows a bond
+# of that kind repricing its Bloomberg yield.
+
+[day_count]
+"ACT/ACT" = "ACT/ACT.ICMA"
+# US corporate bonds use SIFMA 30/360.
+"30/360" = "30U/360"
+# Non-EOM bond basis omits the February adjustment.
+"30/360 NON-EOM" = "30/360"
+# Eurobond basis.
+"ISMA-30/360" = "30E/360"
+# Disable end-of-month adjustment regardless of maturity.
+"ISMA-30/360 NONEOM" = "30E/360"
+# Bills use ACT/365 fixed. For SAGBs see [calc_type_day_count].
+"ACT/365" = "ACT/365.FIXED"
+# Swiss government bonds use 30E/360.
+"GERMAN:30/360" = "30E/360"
+"GER:30/360 NON-EOM" = "30E/360"
+# ACT/ACT without the end-of-month rule (some onshore CGBs and EUR corporates).
+"ACT/ACT NON-EOM" = "ACT/ACT.ICMA"
+# ACT/365 without the end-of-month rule (offshore CGBs maturing on a month end).
+"ACT/365 NON-EOM" = "ACT/365.FIXED"
+
+[frequency]
+1 = "12M"
+2 = "6M"
+
+# Map Bloomberg calculation types to Helixio codes.
+[calc_type]
+1 = 1     # US Treasury street convention
+# US Treasury bills, quoted on a discount rate: the bond-equivalent yield.
+5 = 5
+# US Treasuries issued since the move to post-auction street convention.
+102 = 102
+# European government bonds without a dedicated type use street convention (1).
+1029 = 1    # Spanish government bonds
+523 = 523   # Italian Treasury bonds (BTPs), on an annual yield
+852 = 852   # Chinese government bonds (onshore), street convention
+1385 = 1385 # coupon dates rolled modified-following: offshore CGBs, on Hong Kong's calendar
+1311 = 1     # multi-step coupon bonds: street convention, with their steps stated
+77 = 1       # pro-rata par sinking-fund bonds: street convention, with their sinks stated
+373 = 373    # bonds with a long odd last period, booked with their penultimate coupon
+# Inflation-linked bonds use real prices and yields.
+621 = 621    # US TIPS
+1216 = 1216  # UK index-linked gilts (three-month lag)
+864 = 864    # French OATi (French CPI)
+1103 = 1103  # euro linkers on euro HICP (OAT€i, DBRi and others)
+1143 = 1143  # Italian BTP€i, on an annual yield
+1561 = 1561  # BTP Italia, on an annual yield
+1203 = 1203  # Polish linkers
+1025 = 1025  # South African linkers, accrued on ACT/365
+1350 = 1350  # Turkish CPI-linked bonds, on 182-day coupons
+71 = 71     # Austrian government bonds (ISMA method)
+335 = 335   # Portuguese government bonds
+356 = 356   # Greek government bonds
+364 = 364   # Swedish government bonds (4 business days ex)
+439 = 1     # Danish government bonds
+113 = 113   # Czech government bonds (30 days ex)
+183 = 183   # Norwegian government bonds
+129 = 129   # ISMA convention (Swiss government bonds)
+760 = 760   # Polish government bonds (accrued to 3dp)
+662 = 662   # Hungarian government bonds (accrued to 4dp)
+26 = 26   # UK gilts (DMO method)
+# Japanese government bonds: coupons a fixed half of the annual rate, accrued
+# on NL/365, quoted on the Japanese simple yield.
+51 = 51
+60 = 60   # German government bonds
+89 = 89   # French government bonds
+368 = 368     # South African government bonds
+990 = 990     # bills paying at maturity
+1014 = 1014   # Turkish government bonds
+1280 = 1280   # discount bills
+
+# Bloomberg's fixed-to-floating calculation types on the left, helixio's
+# calculation type for the fixed period on the right. A bond of one of these is
+# read to its switch: the fixed bullet to the switch date, callable at par
+# there, and refused if callable before it. 1469 (FIX-TO-VARIABLE BD) is left
+# out until a bond of it is checked.
+[fixed_to_floating_calc_type]
+1010 = 1  # FIX-TO-FLOAT BONDS, the US banks' 6NC5 and 11NC10: US street convention
+
+# Bloomberg's floating index name on the left, helixio's rate-index code on
+# the right.
+[floating_index]
+"SOFRRATE" = "USD-SOFR"
+# 3M Term SOFR: ex-LIBOR US bank bonds' switch index (JPM 4.26 02/22/48, BAC
+# 4.443 01/20/48, C 4.281 04/24/48). Their margin already holds the 26.161bp
+# fallback adjustment. Term SOFR is not compounded SOFR, so not USD-SOFR.
+"TSFR3M" = "USD-SOFR-TERM-3M"
+# 3M EURIBOR: European insurers' and banks' fixed-to-floating bonds (TALANX,
+# NNGRNV, GIM 2047-48, BACRED 11/02/28). US0003M (ceased USD LIBOR) is left
+# out: its fallback adds a spread adjustment the bond's margin does not hold.
+"EUR003M" = "EUR-EURIBOR-3M"
+
+# A calculation type whose Bloomberg day-count description means something else
+# on it: the description on the left, helixio's day count on the right. Read
+# before [day_count]. A SAGB's "ACT/365" is its accrued basis: its coupons are a
+# fixed half of the annual rate, and helixio's 368 counts its accrued on
+# ACT/365. A JGB's "NL/365" is likewise its accrued basis, which helixio's 51
+# counts on. A 1280 bill quotes its yield on ACT/365 whatever the description.
+[calc_type_day_count]
+368 = { "ACT/365" = "ACT/ACT.ICMA" }
+51 = { "NL/365" = "ACT/ACT.ICMA" }
+5 = { "ACT/360" = "ACT/360" }
+# Norwegian government bonds: "ACT/365" is the accrued basis; the coupon is a
+# fixed annual amount, which helixio's 183 accrues on ACT/365.
+183 = { "ACT/365" = "ACT/ACT.ICMA" }
+# South African linkers: "ACT/365" is the accrued basis, as on SAGBs.
+1025 = { "ACT/365" = "ACT/ACT.ICMA" }
+1280 = { "ISDA ACT/ACT" = "ACT/365.FIXED" }
+
+# A calculation type whose coupons fall every so many days rather than on
+# calendar months: coupons per year on the left, the days between coupons on
+# the right. helixio steps the dates back from maturity. Turkish government
+# bonds pay every 91, 182 or 364 days.
+[coupon_step_days]
+1014 = { 1 = 364, 2 = 182, 4 = 91 }
+1350 = { 1 = 364, 2 = 182, 4 = 91 }
+
+# A calculation type quoted as a discount rate in percent rather than a price:
+# the days in the year it is quoted on. The source answers the clean price
+# 100 * (1 - d/100 * days/basis), with days from settlement to maturity.
+[discount_quoted_calc_type]
+1280 = 365
+5 = 360
+
+# Bloomberg's reference index on the left, helixio's price index on the right:
+# the index an inflation-linked bond's flows are scaled by.
+[inflation_index]
+"CPURNSA Index" = "US-CPI-U"
+"UKRPI Index" = "UK-RPI"
+"CPTFEMU Index" = "EUR-HICPXT"
+"FRCPXTOB Index" = "FR-CPI"
+"ITCPIUNR Index" = "IT-FOI"
+"POCPILB Index" = "PL-CPI"
+"SACPI Index" = "ZA-CPI"
+"TUCPI Index" = "TR-CPI"
+
+# An inflation-linked calculation type's indexation: the lag in months to the
+# first of the two prints its reference index reads, whether it interpolates
+# daily between them or uses a flat monthly value,
+# and whether the redemption is floored at par. Polish, South African and
+# Turkish floors are not yet checked, and are stated unfloored.
+[linker_calc_type]
+621 = { lag = 3, interpolation = "daily", floor = true }
+1216 = { lag = 3, interpolation = "daily", floor = false }
+864 = { lag = 3, interpolation = "daily", floor = true }
+1103 = { lag = 3, interpolation = "daily", floor = true }
+1143 = { lag = 3, interpolation = "daily", floor = true }
+1561 = { lag = 3, interpolation = "daily", floor = true }
+1203 = { lag = 3, interpolation = "daily", floor = false }
+1025 = { lag = 4, interpolation = "daily", floor = false }
+1350 = { lag = 3, interpolation = "daily", floor = false }
+
+# --- Government benchmarks: one table per issuer --------------------------------
+#
+# ZAR-GOVT-<TENOR> (ZAR-GOVT-10Y) is the bond the issuer's sovereign curve holds
+# at that tenor on the market's date, read from the curve's members with one
+# bulk request per date: CURVE_TENOR_RATES under the CURVE_DATE override, each
+# row a "Tenor" and its "Tenor Ticker". Every date, today included, is read
+# this way, so a past date answers the bond that was the benchmark then.
+# Use CURVE_DATE for membership on the preceding or same business day.
+[benchmarks.ZAR]
+curve = "YCGT0090 Index"
+field = "CURVE_TENOR_RATES"
+date_override = "CURVE_DATE"
+tenor_column = "Tenor"
+ticker_column = "Tenor Ticker"
+calendar = "ZAJO"
+generic = "GTZAR{tenor} Govt"

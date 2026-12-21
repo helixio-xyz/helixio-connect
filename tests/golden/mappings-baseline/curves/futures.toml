@@ -1,0 +1,41 @@
+# Futures strips: listed rate futures, by generic contract
+#
+# Override entries by key in a local overlay. See docs/mapping.md.
+#
+# The pillars are generic: the n-th listed contract. Which contract that is,
+# and its accrual dates, are read from Bloomberg with the price. The strip
+# answers nine consecutive contracts, starting at the first whose accrual starts
+# on or after the last FOMC window of the meeting strip ends, so no contract
+# prices days a window prices. Sixteen generics are
+# mapped so that start can move back as meetings pass.
+#
+# Read each contract's convexity adjustment in basis points. If it is
+# missing, omit that generic unless a local overlay supplies a model.
+
+[strip."USD-SOFR-3M-FUT"]
+scale = 1
+contract_field = "FUT_CUR_GEN_TICKER"
+start_field = "INT_RATE_FUT_START_DT"
+end_field = "INT_RATE_FUT_END_DT"
+count = 9
+follows = "USD-SOFR-MeetingOIS"
+convexity_field = "CONVEXITY_BIAS_BASIS_POINTS"
+convexity_scale = 0.0001
+
+[strip."USD-SOFR-3M-FUT".generics]
+1 = "SFR1 Comdty"
+2 = "SFR2 Comdty"
+3 = "SFR3 Comdty"
+4 = "SFR4 Comdty"
+5 = "SFR5 Comdty"
+6 = "SFR6 Comdty"
+7 = "SFR7 Comdty"
+8 = "SFR8 Comdty"
+9 = "SFR9 Comdty"
+10 = "SFR10 Comdty"
+11 = "SFR11 Comdty"
+12 = "SFR12 Comdty"
+13 = "SFR13 Comdty"
+14 = "SFR14 Comdty"
+15 = "SFR15 Comdty"
+16 = "SFR16 Comdty"
