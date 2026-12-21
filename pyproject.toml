@@ -55,7 +55,6 @@ Homepage = "https://helixio.xyz"
 Repository = "https://github.com/helixio-xyz/helixio-connect"
 Documentation = "https://helixio.xyz/docs/"
 Issues = "https://github.com/helixio-xyz/helixio-connect/issues"
-Changelog = "https://github.com/helixio-xyz/helixio-connect/blob/main/CHANGELOG.md"
 
 [project.scripts]
 helixio-connect = "helixio_connect.__main__:main"
