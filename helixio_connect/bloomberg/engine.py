@@ -24,8 +24,10 @@ import datetime
 import functools
 import logging
 from dataclasses import dataclass
+from dataclasses import field as _field
 from typing import TYPE_CHECKING, Any
 
+from ..completeness import Notes
 from . import benchmarks, generic
 from .bonds import (
     bond_spec,
@@ -45,13 +47,16 @@ from .mapping import (
     MappingRow,
     recipe_spec,
 )
-from .settings import FUTURE_FAMILY, template_family
+from .settings import FUTURE_FAMILY, FX_VOL_FAMILY, template_family
 from .transport import Row, Transport, ask_history
 
 if TYPE_CHECKING:
     from ..vendors import Vendor
 
 log = logging.getLogger(__name__)
+
+#: Why a demanded key was never asked for.
+_UNMAPPED = "has no mapping"
 
 #: A value and the date it was observed.
 _Quote = tuple[float, datetime.date]
@@ -101,11 +106,12 @@ FAMILIES = (
 
 @dataclass(frozen=True)
 class Run:
-    """What one fetch is answered with: the day it counts as today, and the
-    transport."""
+    """What one fetch is answered with: the day it counts as today, the
+    transport, and where what it leaves out or substitutes is noted."""
 
     today: datetime.date
     transport: Transport
+    notes: Notes = _field(default_factory=Notes)
 
 
 class Engine:
@@ -181,6 +187,7 @@ class Engine:
 
     def pieces(self, demand: Any, as_of: datetime.date, run: Run) -> dict[str, list[Any]]:
         """The lists of a `helixio.MarketData` answering `demand`, by name."""
+        notes = run.notes
         templates = sorted(set(demand.strips["template"]))
         # A strip of generic pillars is resolved apart: which meeting or
         # contract each one is must be read with its value.
@@ -189,12 +196,14 @@ class Engine:
         for template, rows in pillars.items():
             if not rows:
                 log.info("no mapping rows for %s; it is not asked", template)
+                notes.omit("strip", template, None, _UNMAPPED)
 
         spots: dict[str, MappingRow] = {}
         for pair in demand.fx:
             row = self.mapping.fx(pair)
             if row is None:
                 log.info("no mapping row for %s; it is not asked", pair)
+                notes.omit("fx", pair, None, _UNMAPPED)
             else:
                 spots[pair] = row
         # A points quote needs its pair's spot, whether or not the demand names it.
@@ -214,6 +223,7 @@ class Engine:
             equity_row = self.mapping.equity_row(name)
             if equity_row is None:
                 log.info("no mapping row for the equity %s; it is not asked", name)
+                notes.omit("equity_spot", name, None, _UNMAPPED)
             else:
                 equities.append(equity_row)
         futures = []
@@ -221,6 +231,7 @@ class Engine:
             future_row = self.mapping.future(contract)
             if future_row is None:
                 log.info("no mapping row for the family of %s; it is not asked", contract)
+                notes.omit("future_price", contract, None, _UNMAPPED)
             else:
                 futures.append(future_row)
 
@@ -229,6 +240,7 @@ class Engine:
             entry = self.mapping.credit(identity)
             if entry is None:
                 log.info("no mapping entry for the credit curve %s; it is not asked", identity)
+                notes.omit("credit", identity, None, _UNMAPPED)
             else:
                 curves[identity] = entry
 
@@ -237,6 +249,7 @@ class Engine:
             strip = self.mapping.vol_strip(pair)
             if strip is None:
                 log.info("no FX vol strip for %s; it is not asked", pair)
+                notes.omit("fx_vol", pair, None, _UNMAPPED)
             else:
                 surfaces[pair] = strip[1]
 
@@ -287,13 +300,19 @@ class Engine:
                             row.security,
                             row.key,
                         )
+                        notes.omit(
+                            "strip", row.key, row.security, f"has no {row.pair} spot for its points"
+                        )
                         continue
                 assert row.locator is not None
                 value = row.convert(quote[0], spot)
                 if template in future_strips:
-                    convexity = _convexity(row, value, statics, as_of)
+                    convexity = _convexity(row, value, statics, as_of, notes)
                     if convexity is None:
                         flat.append(row.locator)
+                        notes.substitute(
+                            "strip", row.key, row.security, "uses a convexity adjustment of zero"
+                        )
                         entries.append((row.locator, value))
                     else:
                         entries.append((row.locator, value, convexity))
@@ -308,9 +327,12 @@ class Engine:
                     template,
                     ", ".join(flat),
                 )
+            notes.answered(len(entries), len(rows))
             if entries:
                 strips.append((template, max(observed), entries))
-        strips.extend(generic.resolve(run.transport, self.mapping, generics, as_of, run.today))
+        strips.extend(
+            generic.resolve(run.transport, self.mapping, generics, as_of, run.today, notes)
+        )
 
         fx: list[tuple[str, float, datetime.date | str]] = [
             (pair, spot_values[pair], quotes[("fx", row.key)][1])
@@ -349,14 +371,20 @@ class Engine:
                     entry.recovery_field,
                     identity,
                 )
+                notes.omit(
+                    "credit",
+                    identity,
+                    security,
+                    f"returned no {entry.recovery_field} that is a recovery",
+                )
                 continue
             if entry.version_field is not None and not _is_current_version(
-                entry, security, statics.get((security, entry.version_field))
+                entry, security, statics.get((security, entry.version_field)), notes
             ):
                 continue
-            credit.append(
-                (identity, max(seen), recovery, _coupon(entry, security, statics), ladder)
-            )
+            notes.answered(len(ladder), len(entry.pillars))
+            coupon = _coupon(entry, security, statics, notes)
+            credit.append((identity, max(seen), recovery, coupon, ladder))
         fx_vols: list[_VolQuotes] = []
         for pair, rows in surfaces.items():
             vol_entries: list[tuple[str, str, float]] = []
@@ -369,12 +397,17 @@ class Engine:
                 tenor, name = row.locator.split(":")
                 vol_entries.append((tenor, name, row.convert(quote[0])))
                 vol_seen.append(quote[1])
+            notes.answered(len(vol_entries), len(rows))
             if vol_entries:
                 fx_vols.append((pair, max(vol_seen), vol_entries))
             else:
                 log.warning("no quote of the %s vol surface has a value; it is left out", pair)
         fixings = self._fixings(demand.fixings, run)
         bond_quotes = self._bond_quotes(list(demand.bond_quotes), as_of, run)
+        priced = {quote[0] for quote in bond_quotes}
+        for identifier in demand.bond_quotes:
+            if identifier not in priced:
+                notes.omit("bond_quote", identifier, None, f"has no usable price for {as_of}")
         return {
             "strips": strips,
             "fixings": fixings,
@@ -633,11 +666,13 @@ class Engine:
                 for row in group:
                     value, observed = _number(values.get(row.security)), dates.get(row.security)
                     if value is None:
-                        _omitted(row, "returned no value")
+                        _omitted(run.notes, row, "returned no value")
                     elif observed is None:
-                        _omitted(row, f"returned no {date_field} to stamp its value with")
+                        _omitted(
+                            run.notes, row, f"returned no {date_field} to stamp its value with"
+                        )
                     elif observed > as_of:
-                        _omitted(row, f"was last updated on {observed}, after {as_of}")
+                        _omitted(run.notes, row, f"was last updated on {observed}, after {as_of}")
                     else:
                         quotes[(row.kind, row.key)] = (value, observed)
         else:
@@ -660,7 +695,7 @@ class Engine:
             quotes.update(carried)
             for row in unprinted:
                 if (row.kind, row.key) not in carried:
-                    _omitted(row, f"has no print on {as_of}")
+                    _omitted(run.notes, row, f"has no print on {as_of}")
             if wanted:
                 # One request for every static: a field a security does not
                 # carry comes back empty and is not one that was asked of it.
@@ -714,6 +749,9 @@ class Engine:
                     row.key,
                     printed,
                 )
+                run.notes.substitute(
+                    _family(row), row.key, row.security, f"uses its earlier print of {printed}"
+                )
                 carried[(row.kind, row.key)] = (value, printed)
         return carried
 
@@ -727,6 +765,8 @@ class Engine:
             row = self.mapping.fixing(series)
             if row is None:
                 log.info("no mapping row for the fixing series %s; it is not asked", series)
+                for date in wanted[series]:
+                    run.notes.omit("fixing", f"{series}@{date}", None, _UNMAPPED)
             else:
                 rows[series] = row
         if not rows:
@@ -759,6 +799,9 @@ class Engine:
                         row.security,
                         date,
                         series,
+                    )
+                    run.notes.omit(
+                        "fixing", f"{series}@{date}", row.security, f"has no print on {date}"
                     )
                 else:
                     out.append((series, date, row.convert(raw)))
@@ -808,7 +851,11 @@ def only_fixings(demand: Any) -> bool:
 
 
 def _convexity(
-    row: MappingRow, price: float, statics: dict[_Static, Any], as_of: datetime.date
+    row: MappingRow,
+    price: float,
+    statics: dict[_Static, Any],
+    as_of: datetime.date,
+    notes: Notes,
 ) -> float | None:
     """A fixed futures pillar's convexity adjustment as a decimal rate: read
     from its field where the security reports one, else from the strip's
@@ -837,6 +884,7 @@ def _convexity(
         row.key,
         modelled * 1e4,
     )
+    notes.substitute("strip", row.key, row.security, "uses a modelled convexity adjustment")
     return modelled
 
 
@@ -847,7 +895,9 @@ def _static_fields(entry: CreditEntry) -> list[str]:
     return [field for field in fields if field is not None]
 
 
-def _coupon(entry: CreditEntry, security: str, statics: dict[_Static, Any]) -> float | None:
+def _coupon(
+    entry: CreditEntry, security: str, statics: dict[_Static, Any], notes: Notes
+) -> float | None:
     """The running coupon a ladder is answered with: Bloomberg's where the
     entry reads it, else the entry's own. Where Bloomberg returns none the
     entry's coupon is used, or 100 basis points where it states none, and
@@ -867,10 +917,11 @@ def _coupon(entry: CreditEntry, security: str, statics: dict[_Static, Any]) -> f
         "its entry's coupon" if entry.coupon is not None else "the default coupon",
         fallback * 1e4,
     )
+    notes.substitute("credit", entry.key, security, "uses an assumed running coupon")
     return fallback
 
 
-def _is_current_version(entry: CreditEntry, security: str, raw: Any) -> bool:
+def _is_current_version(entry: CreditEntry, security: str, raw: Any, notes: Notes) -> bool:
     """Whether the version an index identity names is the one Bloomberg
     reports for the series; where it is not, or none is reported, the reason
     is logged and the curve is left out."""
@@ -882,6 +933,9 @@ def _is_current_version(entry: CreditEntry, security: str, raw: Any) -> bool:
             entry.version_field,
             entry.key,
         )
+        notes.omit(
+            "credit", entry.key, security, f"returned no {entry.version_field} that is a version"
+        )
         return False
     if int(reported) != entry.version:
         log.warning(
@@ -892,6 +946,7 @@ def _is_current_version(entry: CreditEntry, security: str, raw: Any) -> bool:
             int(reported),
             security,
         )
+        notes.omit("credit", entry.key, security, f"is reported at version {int(reported)}")
         return False
     return True
 
@@ -941,7 +996,15 @@ def _securities(rows: list[MappingRow]) -> list[str]:
     return list(dict.fromkeys(row.security for row in rows))
 
 
-def _omitted(row: MappingRow, why: str) -> None:
+def _family(row: MappingRow) -> str:
+    """The family a row's quote is reported under, as `record` names it."""
+    if row.template is not None and template_family(row.template, row.template) == FX_VOL_FAMILY:
+        return "fx_vol"
+    return {"equity": "equity_spot", "future": "future_price"}.get(row.kind, row.kind)
+
+
+def _omitted(notes: Notes, row: MappingRow, why: str) -> None:
+    notes.omit(_family(row), row.key, row.security, why)
     log.warning("security %s %s; %s is left out", row.security, why, row.key)
 
 

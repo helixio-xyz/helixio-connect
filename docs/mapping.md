@@ -515,7 +515,8 @@ Each future is answered with its adjustment, in this order:
    generic security, which is why the contract is read first.
 2. The Hull-White adjustment for the contract's accrual period, where
    `convexity_model` is stated. Each use is logged.
-3. Otherwise the future is left out. It is never answered at an adjustment of
+3. Otherwise the future is left out, and the short strip is refused unless the
+   source accepts [incomplete market data](guide.md#incomplete-market-data). It is never answered at an adjustment of
    zero, which would say the future and the forward coincide.
 
 The shipped strips have no fitted parameters. To opt into the Hull-White
@@ -1686,7 +1687,8 @@ the curve.
 With the rule set, a deposit pillar with no print on a past date takes the
 latest print in that many business days before it. The value keeps the date it
 was printed on, never the market's date, and the source logs a warning naming
-the security and both dates. A print older than the window is still a gap. The
+the security and both dates. The source's `last_report` lists it as
+substituted. A print older than the window is still a gap. The
 window counts Monday to Friday and knows no holidays, so 3 covers a Monday
 after a long weekend. Only deposit pillars carry: a swap, a future, a fixing or
 a spot with no print on the date stays a gap. The shipped mapping leaves the

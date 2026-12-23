@@ -721,7 +721,8 @@ def check_credit(
             for r in transport.history([five], [entry.field], past, past)
         )
         history = OK if printed else f"no {entry.field} history"
-        source = _Recording(BloombergSource(mapping, transport=transport))
+        # A curve missing a tenor is still checked at the five-year one.
+        source = _Recording(BloombergSource(mapping, transport=transport, incomplete="warn"))
         try:
             market = hlx.MarketContext(today).with_data_source(source).fetch([("credit", identity)])
         except (hlx.SnapshotError, hlx.CalibrationError) as exc:

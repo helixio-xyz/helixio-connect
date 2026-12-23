@@ -182,7 +182,7 @@ def test_a_customapi_warning_names_the_id_not_a_vendor(api, monkeypatch, caplog)
     monkeypatch.setattr(source_module, "_today", lambda: MON)
     caplog.set_level(logging.WARNING)
     api.quote("fut_2027-06", 96.5, MON)
-    source = CustomApiSource(api.url, Mapping.from_toml(strip(), "d.toml"))
+    source = CustomApiSource(api.url, Mapping.from_toml(strip(), "d.toml"), incomplete="warn")
     source.fetch(demand(), MON)
     message = "security fut_2027-09 returned no value; USD-SOFR-3M-FUT:2027-09 is left out"
     assert message in caplog.text and "Bloomberg" not in caplog.text

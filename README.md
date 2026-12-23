@@ -42,7 +42,7 @@ print(book.npv(as_of=day))
 print(book.last_fetch().to_rows())
 ```
 
-With Helixio 0.2.0, the NPV is USD 3,934,410.60. All four requests show `answered`. The NPV differs from Helixio’s example because Connect generates a full set of synthetic quotes in place of the six hand-picked rates.
+With Helixio 0.2.0, the NPV is USD 3,940,322.97. All four requests show `answered`. The NPV differs from Helixio’s example because Connect generates a full set of synthetic quotes in place of the six hand-picked rates. Synthetic futures have a convexity adjustment of zero.
 
 ## Market data sources
 

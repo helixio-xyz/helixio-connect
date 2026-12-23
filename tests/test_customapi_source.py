@@ -192,7 +192,7 @@ def test_the_value_matches_the_same_quotes_read_from_bloomberg(api, desk, today)
 def test_one_missing_pillar_is_left_out_and_logged(api, desk, today, caplog):
     quote_curve(api, "USD")
     del api.reference[(ois_id("USD", "7Y"), "close")]
-    source = CustomApiSource(api.url, desk)
+    source = CustomApiSource(api.url, desk, incomplete="warn")
     market = hlx.MarketContext(MON).with_data_source(source).fetch([("discount", "USD")])
     assert market.discount_factor("USD", D(2030, 1, 2)) < 1.0
     assert any(
@@ -218,10 +218,20 @@ def test_a_server_failure_is_a_source_error_never_a_gap(api, desk, today):
     assert isinstance(caught.value.__cause__, TransportError)
 
 
+def test_one_missing_pillar_is_refused_unless_accepted(api, desk, today):
+    quote_curve(api, "USD")
+    del api.reference[(ois_id("USD", "7Y"), "close")]
+    source = CustomApiSource(api.url, desk)
+    with pytest.raises(hlx.SourceError) as caught:
+        hlx.MarketContext(MON).with_data_source(source).fetch([("discount", "USD")])
+    assert "USD-SOFR-OIS:7Y (usd_ois_7y) returned no value" in str(caught.value.__cause__)
+    assert [issue.key for issue in source.last_report.omitted] == ["USD-SOFR-OIS:7Y"]
+
+
 def test_a_value_with_no_date_is_left_out_saying_so(api, desk, today, caplog):
     quote_curve(api, "USD")
     del api.reference[(ois_id("USD", "5Y"), "asof")]
-    source = CustomApiSource(api.url, desk)
+    source = CustomApiSource(api.url, desk, incomplete="warn")
     hlx.MarketContext(MON).with_data_source(source).fetch([("discount", "USD")])
     assert any(
         "usd_ois_5y returned no asof to stamp its value with" in r.getMessage()

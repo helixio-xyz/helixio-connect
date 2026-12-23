@@ -103,8 +103,8 @@ def filled(day=MON):
     )
 
 
-def source(fake):
-    return BloombergSource(MAPPING, transport=fake)
+def source(fake, **settings):
+    return BloombergSource(MAPPING, transport=fake, **settings)
 
 
 def market(src, as_of=MON):
@@ -194,7 +194,7 @@ def test_a_strip_is_stamped_with_its_latest_pillar(today):
 def test_a_value_with_no_last_update_date_is_left_out(today, caplog):
     fake = filled(today).set_reference("US5 Curncy", "LAST_UPDATE_DT", "")
     del fake._reference[("US5 Curncy", "LAST_UPDATE_DT")]
-    src = source(fake)
+    src = source(fake, incomplete="warn")
     with caplog.at_level("WARNING"):
         data = src.fetch(demand(src, [("discount", "USD")], today), today)
     assert set(strips(data)["USD-SOFR-OIS"]["entries"]) == {"1Y", "10Y"}
@@ -204,7 +204,7 @@ def test_a_value_with_no_last_update_date_is_left_out(today, caplog):
 def test_a_pillar_with_no_print_on_a_past_date_is_omitted_not_filled(caplog):
     fake = filled(MON)
     fake._history[("US5 Curncy", "PX_LAST")] = {FRI: 3.90, TUE: 3.99}  # around MON, not on it
-    src = source(fake)
+    src = source(fake, incomplete="warn")
     with caplog.at_level("WARNING"):
         data = src.fetch(demand(src, [("discount", "USD")]), MON)
     assert set(strips(data)["USD-SOFR-OIS"]["entries"]) == {"1Y", "10Y"}
@@ -428,7 +428,7 @@ def test_an_unknown_security_is_a_gap_and_a_warning_and_raises_nothing(caplog):
     for table in (fake._reference, fake._history):
         for key in [k for k in table if k[0] == "US5 Curncy"]:
             del table[key]
-    src = source(fake)
+    src = source(fake, incomplete="warn")
     with caplog.at_level("WARNING"):
         built = market(src).fetch([("discount", "USD")])
     assert built.has("discount", "USD"), "the other pillars still build the curve"
@@ -483,6 +483,7 @@ def test_sources_differing_in_configuration_are_not_equal():
     assert BloombergSource(MAPPING) == BloombergSource(MAPPING)
     assert BloombergSource(MAPPING) != BloombergSource(MAPPING, port=8195)
     assert BloombergSource(MAPPING) != source(FakeTransport())
+    assert BloombergSource(MAPPING) != BloombergSource(MAPPING, incomplete="warn")
 
 
 # --- credit curves --------------------------------------------------------------
@@ -543,8 +544,8 @@ def with_credit(day=MON):
     return fake
 
 
-def credit_source(fake):
-    return BloombergSource(CREDIT_MAPPING, transport=fake)
+def credit_source(fake, **settings):
+    return BloombergSource(CREDIT_MAPPING, transport=fake, **settings)
 
 
 def ladders(data):
@@ -614,7 +615,7 @@ def test_credit_is_asked_with_the_marks_and_not_curve_by_curve(today):
 def test_a_tenor_with_no_value_is_left_out_and_logged(today, caplog):
     fake = with_credit(today)
     del fake._reference[("TURK7 Curncy", "UPFRONT_LAST")]
-    src = credit_source(fake)
+    src = credit_source(fake, incomplete="warn")
     with caplog.at_level("WARNING"):
         curve = ladders(src.fetch(demand(src, [("credit", TURKEY)], today), today))[TURKEY]
     assert list(curve["quotes"]) == ["1Y", "2Y", "3Y", "5Y", "10Y"]
@@ -653,7 +654,7 @@ def test_a_past_date_answers_credit_from_that_dates_history():
     fake = with_credit(MON)
     del fake._history[("TURK7 Curncy", "UPFRONT_LAST")]
     fake.set_history("TURK5 Curncy", "UPFRONT_LAST", FRI, 9.9)
-    src = credit_source(fake)
+    src = credit_source(fake, incomplete="warn")
     asked = demand(src, CREDIT_KEYS)
     fake.requests.clear()
     curves = ladders(src.fetch(asked, MON))
@@ -745,8 +746,8 @@ def reading(day=MON):
     return fake
 
 
-def reader(fake):
-    return BloombergSource(READ_MAPPING, transport=fake)
+def reader(fake, **settings):
+    return BloombergSource(READ_MAPPING, transport=fake, **settings)
 
 
 READ_KEYS = [("credit", TURKEY), ("credit", HY_46), ("credit", XOVER_46), ("fx", "EUR/USD")]
@@ -863,7 +864,7 @@ def test_an_index_curve_is_answered_for_a_past_date():
     fake = reading(MON)
     fake.set_history("HY S46 5Y Corp", "PX_LAST", FRI, 99.0)
     del fake._history[("HY S46 3Y Corp", "PX_LAST")]
-    src = reader(fake)
+    src = reader(fake, incomplete="warn")
     curves = ladders(src.fetch(demand(src, [("credit", HY_46), ("credit", XOVER_46)]), MON))
     assert curves[HY_46]["quotes"] == pytest.approx({"5Y": -0.0539}), (
         "Monday's print, as an upfront"
@@ -1223,8 +1224,8 @@ def swaps_on(day):
     )
 
 
-def carried(fake, days, as_of):
-    src = BloombergSource(carrying(days), transport=fake)
+def carried(fake, days, as_of, **settings):
+    src = BloombergSource(carrying(days), transport=fake, **settings)
     return strips(src.fetch(demand(src, [("discount", "USD")], as_of), as_of))
 
 
@@ -1271,7 +1272,7 @@ def test_without_a_window_a_deposit_is_not_carried(days):
 def test_only_a_deposit_is_carried():
     fake = swaps_on(TUE).set_history("SOFRRATE Index", "PX_LAST", MON, 4.31)
     fake._history[("US5 Curncy", "PX_LAST")] = {MON: 3.90}  # printed the day before only
-    served = carried(fake, 3, TUE)
+    served = carried(fake, 3, TUE, incomplete="warn")
     assert set(served["USD-SOFR-OIS"]["entries"]) == {"1Y", "10Y"}
     assert served["USD-SOFR-DEPO"]["observed"] == MON
 

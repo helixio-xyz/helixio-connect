@@ -6,7 +6,7 @@ answers from a server of the helixio market data API.
 Live sources cache responses in memory only.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 from .bloomberg import (
     CURVE_490,
@@ -25,6 +25,7 @@ from .bloomberg import (
     equity_reference,
     synthetic_transport,
 )
+from .completeness import FetchReport, IncompleteMarketData, QuoteIssue
 from .customapi import CustomApiError, CustomApiSource, HttpTransport
 from .record import RecordReport, default_keys, record
 from .recording import Recording, RecordingError
@@ -38,10 +39,13 @@ __all__ = [
     "CustomApiError",
     "CustomApiSource",
     "FakeTransport",
+    "FetchReport",
     "HttpTransport",
+    "IncompleteMarketData",
     "Mapping",
     "MappingError",
     "MappingRow",
+    "QuoteIssue",
     "RecordReport",
     "Recording",
     "RecordingError",

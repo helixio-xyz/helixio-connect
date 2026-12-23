@@ -26,6 +26,7 @@ import logging
 from dataclasses import dataclass
 from typing import Any
 
+from ..completeness import Notes
 from .mapping import GenericStrip, Mapping, MappingRow
 from .transport import Transport
 
@@ -58,12 +59,15 @@ def resolve(
     templates: list[str],
     as_of: datetime.date,
     today: datetime.date,
+    notes: Notes | None = None,
 ) -> list[Strip]:
     """The generic strips among `templates`, each resolved as of `as_of`.
 
     Meeting strips are resolved first: a futures strip that follows one starts
-    after its last answered window.
+    after its last answered window. What is left out or substituted is added to
+    `notes`.
     """
+    notes = Notes() if notes is None else notes
     stated = [g for g in (mapping.generic(t) for t in templates) if g is not None]
     windows: dict[str, list[_Window]] = {}
     out: list[Strip] = []
@@ -72,9 +76,9 @@ def resolve(
         reads = _read(transport, strip, rows, as_of, today)
         if strip.is_futures:
             anchor = max((end for _, end in windows.get(strip.follows or "", [])), default=None)
-            answered = _futures(transport, strip, reads, anchor, as_of, today)
+            answered = _futures(transport, strip, reads, anchor, as_of, today, notes)
         else:
-            answered, windows[strip.template] = _meetings(strip, reads, as_of, today)
+            answered, windows[strip.template] = _meetings(strip, reads, as_of, today, notes)
         entries = [entry for entry, _ in answered]
         if entries:
             out.append((strip.template, max(observed for _, observed in answered), entries))
@@ -125,17 +129,17 @@ def _read(
     return [reads[row.security] for row in rows]
 
 
-def _usable(read: _Read, as_of: datetime.date) -> bool:
+def _usable(read: _Read, as_of: datetime.date, notes: Notes) -> bool:
     """Whether a generic's value can be answered; logs why where it cannot."""
     row = read.row
     if read.value is None:
-        _omitted(row, f"returned no value for {as_of}")
+        _omitted(notes, row, f"returned no value for {as_of}")
         return False
     if read.observed is None:
-        _omitted(row, f"returned no {row.date_field} to stamp its value with")
+        _omitted(notes, row, f"returned no {row.date_field} to stamp its value with")
         return False
     if read.observed > as_of:
-        _omitted(row, f"was last updated on {read.observed}, after {as_of}")
+        _omitted(notes, row, f"was last updated on {read.observed}, after {as_of}")
         return False
     return True
 
@@ -144,35 +148,44 @@ def _usable(read: _Read, as_of: datetime.date) -> bool:
 
 
 def _meetings(
-    strip: GenericStrip, reads: list[_Read], as_of: datetime.date, today: datetime.date
+    strip: GenericStrip,
+    reads: list[_Read],
+    as_of: datetime.date,
+    today: datetime.date,
+    notes: Notes,
 ) -> tuple[list[tuple[tuple[Any, ...], datetime.date]], list[_Window]]:
     """Each meeting generic as a `(window locator, rate)` entry with its
     observed date, and the windows answered."""
     decisions = (
         {read.row.security: (read.start, read.end) for read in reads}
         if as_of >= today
-        else _decisions_then(strip, reads, as_of, today)
+        else _decisions_then(strip, reads, as_of, today, notes)
     )
     answered: list[tuple[tuple[Any, ...], datetime.date]] = []
     windows: list[_Window] = []
     for read in reads:
         row = read.row
-        if not _usable(read, as_of):
+        if not _usable(read, as_of, notes):
             continue
         decision, following = decisions.get(row.security, (None, None))
         if decision is None:
-            _omitted(row, f"has no {strip.start_field} naming its meeting's date")
+            _omitted(notes, row, f"has no {strip.start_field} naming its meeting's date")
             continue
         if following is None:
-            _omitted(row, f"has no {strip.end_field} naming the next meeting's date")
+            _omitted(notes, row, f"has no {strip.end_field} naming the next meeting's date")
             continue
         if following <= decision:
-            _omitted(row, f"names a next meeting on {following}, not after its own on {decision}")
+            _omitted(
+                notes,
+                row,
+                f"names a next meeting on {following}, not after its own on {decision}",
+            )
             continue
         start, end = _effective(strip, decision, following)
         assert read.value is not None and read.observed is not None
         answered.append(((f"{start} - {end}", row.convert(read.value)), read.observed))
         windows.append((start, end))
+    notes.answered(len(answered), len(reads))
     return answered, windows
 
 
@@ -215,7 +228,11 @@ def _seeded_rolls(strip: GenericStrip) -> list[tuple[datetime.date, datetime.dat
 
 
 def _decisions_then(
-    strip: GenericStrip, reads: list[_Read], as_of: datetime.date, today: datetime.date
+    strip: GenericStrip,
+    reads: list[_Read],
+    as_of: datetime.date,
+    today: datetime.date,
+    notes: Notes,
 ) -> dict[str, tuple[datetime.date | None, datetime.date | None]]:
     """For a past date: the meeting each generic referred to then, and the
     next, as dates of the strip's kind.
@@ -248,6 +265,7 @@ def _decisions_then(
             as_of,
             why,
         )
+        notes.omit("strip", strip.template, None, f"has no meetings established on {as_of}: {why}")
         return {}
     # Meetings a generic referred to on that date and no longer refers to today.
     moved_off = {date for date, last in seeded if as_of <= last < today}
@@ -282,6 +300,7 @@ def _futures(
     anchor: datetime.date | None,
     as_of: datetime.date,
     today: datetime.date,
+    notes: Notes,
 ) -> list[tuple[tuple[Any, ...], datetime.date]]:
     """Each answered future as `(contract month, price, convexity)` with its
     observed date: `count` consecutive contracts, from the first whose accrual
@@ -301,7 +320,24 @@ def _futures(
         ),
         None,
     )
+    # A generic whose contract is unknown matters where it could be one of those
+    # wanted: not before a contract known to start too early, nor past the count.
+    before = contracts[:first]
+    known = max((i for i, c in enumerate(before) if c is not None), default=-1)
+    undated = [i for i, c in enumerate(before) if c is None and i > known]
+    if first is not None:
+        within = contracts[first : first + (strip.count or 0)]
+        undated += [first + i for i, c in enumerate(within) if c is None]
+    for i in undated:
+        row = reads[i].row
+        notes.omit("strip", row.key, row.security, f"names no dated contract for {as_of}")
     if first is None:
+        notes.omit(
+            "strip",
+            strip.template,
+            None,
+            "has no dated contract" if anchor is None else f"has no contract from {anchor}",
+        )
         log.warning(
             "no contract of %s starts on or after %s; the strip is left out",
             strip.template,
@@ -318,14 +354,15 @@ def _futures(
             wanted,
             len(chosen),
         )
-    usable = [c for c in chosen if c is not None and _usable(c.read, as_of)]
-    adjustments = _convexity(transport, strip, usable, as_of)
+    usable = [c for c in chosen if c is not None and _usable(c.read, as_of, notes)]
+    adjustments = _convexity(transport, strip, usable, as_of, notes)
     answered: list[tuple[tuple[Any, ...], datetime.date]] = []
     for contract in usable:
         row, read = contract.read.row, contract.read
         convexity = adjustments.get(row.security)
         if convexity is None:
             _omitted(
+                notes,
                 row,
                 f"has no convexity adjustment for {contract.start:%b %Y}: the source returned "
                 f"none and the strip states no convexity_model",
@@ -343,6 +380,15 @@ def _futures(
             wanted,
             missing,
         )
+        notes.omit(
+            "strip",
+            strip.template,
+            None,
+            f"is answered with {len(answered)} of its {wanted} contracts"
+            + (f"; the mapping has generics for {len(chosen)}" if len(chosen) < wanted else ""),
+        )
+    # An undated generic can also hide the contract the strip should start at.
+    notes.answered(len(answered), wanted + len(undated))
     return answered
 
 
@@ -352,9 +398,13 @@ def _contracts_now(strip: GenericStrip, reads: list[_Read]) -> list[_Contract | 
     out: list[_Contract | None] = []
     for read in reads:
         if read.start is None or read.end is None:
-            _omitted(
-                read.row,
-                f"returned no {strip.start_field} and {strip.end_field} dating its contract",
+            # Whether the strip wanted it is known only once the strip is placed.
+            log.warning(
+                "security %s returned no %s and %s dating its contract; %s is left out",
+                read.row.security,
+                strip.start_field,
+                strip.end_field,
+                read.row.key,
             )
             out.append(None)
         else:
@@ -423,7 +473,11 @@ def _named(read: _Read) -> str | None:
 
 
 def _convexity(
-    transport: Transport, strip: GenericStrip, contracts: list[_Contract], as_of: datetime.date
+    transport: Transport,
+    strip: GenericStrip,
+    contracts: list[_Contract],
+    as_of: datetime.date,
+    notes: Notes,
 ) -> dict[str, float]:
     """The convexity adjustment of each contract, by its generic's security:
     Bloomberg's where it reports one, else the strip's model where it states
@@ -452,6 +506,12 @@ def _convexity(
                 strip.template,
                 f"{contract.start:%b %Y}",
                 modelled * 1e4,
+            )
+            notes.substitute(
+                "strip",
+                contract.read.row.key,
+                contract.security or key,
+                f"uses a modelled convexity adjustment for {contract.start:%b %Y}",
             )
             out[key] = modelled
     return out
@@ -511,7 +571,8 @@ def contract_period(template: str, locator: str) -> tuple[datetime.date, datetim
     return start, end
 
 
-def _omitted(row: MappingRow, why: str) -> None:
+def _omitted(notes: Notes, row: MappingRow, why: str) -> None:
+    notes.omit("strip", row.key, row.security, why)
     log.warning("security %s %s; %s is left out", row.security, why, row.key)
 
 

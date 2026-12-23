@@ -160,6 +160,10 @@ date_field = "asof"
 10 = "sofr_fut_10"
 11 = "sofr_fut_11"
 12 = "sofr_fut_12"
+13 = "sofr_fut_13"
+14 = "sofr_fut_14"
+15 = "sofr_fut_15"
+16 = "sofr_fut_16"
 
 [defaults."OIS"]
 scale = 0.01
@@ -177,6 +181,10 @@ strips. [mapping.md](mapping.md#generic-strips-the-n-th-meeting-the-n-th-contrac
 describes each setting; what differs from a Bloomberg mapping is only the ids
 and field names. Use ids without spaces: an id with one is read as a Bloomberg
 ticker, and its contract's id is built by appending the generic's last word.
+
+Map more futures than `count`, as above. The strip starts where the meetings
+end, so the first few contracts are skipped, and a strip with fewer than
+`count` left is refused as [incomplete](guide.md#incomplete-market-data).
 
 Each future's convexity adjustment is the server's figure for the contract,
 where it gives one, else an optional Hull-White model you supply, logged each
@@ -235,8 +243,11 @@ another host fails.
 The source keeps the contract `BloombergSource` keeps:
 
 - A value the server leaves out, or answers `null`, is a **gap**: it is left
-  out and logged, never filled. A pillar missing from a strip is left out of
-  it; a strip with no pillar at all is a gap helixio's `SnapshotError` lists.
+  out and logged, never filled. A strip, credit curve or vol surface with only
+  some of its quotes is refused: helixio reports a `SourceError` whose cause,
+  `IncompleteMarketData`, names the missing ones. `incomplete="warn"` accepts
+  it, as [the guide](guide.md#incomplete-market-data) explains. A strip with no
+  pillar at all is a gap helixio's `SnapshotError` lists.
 - Every outcome the contract calls a failure (below) raises `CustomApiError`,
   and helixio reports a `SourceError` with it as the cause. It is never a gap.
   `CustomApiError` and `BloombergError` are both a `TransportError`.

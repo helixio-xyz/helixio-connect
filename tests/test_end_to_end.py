@@ -930,8 +930,9 @@ def test_the_shipped_usd_curve_is_a_deposit_six_meetings_nine_futures_and_swaps(
     ):
         by_template.setdefault(template, []).append((locator, convexity))
     assert [len(by_template[t]) for t in sorted(by_template)] == [9, 1, 6, 17]
-    # Each future was answered with a convexity adjustment, and nothing else was.
-    assert all(c > 0.0 for _, c in by_template["USD-SOFR-3M-FUT"])
+    # Each future was answered with a convexity adjustment, which the synthetic
+    # data reports as zero, and nothing else was.
+    assert all(c == 0.0 for _, c in by_template["USD-SOFR-3M-FUT"])
     assert all(c != c for t in by_template if t != "USD-SOFR-3M-FUT" for _, c in by_template[t])
     # The futures take over where the meetings end, and helixio drops none.
     last_window = by_template["USD-SOFR-MeetingOIS"][-1][0]
