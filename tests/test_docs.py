@@ -398,7 +398,7 @@ def test_package_readme_quickstart(capsys):
     (example,) = blocks("README.md", "python")
     exec(compile(example, "README.md", "exec"), {"__name__": "__docs__"})
     npv, requests = capsys.readouterr().out.strip().splitlines()
-    assert float(npv) == pytest.approx(3_934_410.60, abs=0.01)
+    assert float(npv) == pytest.approx(3_940_322.97, abs=0.01)
     assert requests.count("answered") == 4
 
 
@@ -439,14 +439,31 @@ def test_the_offline_sample_runs_as_written(capsys):
     assert "answered" in out and "missing" not in out
 
 
+def test_the_incomplete_data_sample_names_the_missing_quote(monkeypatch, capsys):
+    sample = compile(readme_python()[3], GUIDE, "exec")
+    exec(sample, {"__name__": "__docs__"})
+    assert capsys.readouterr().out == "", "the synthetic Terminal misses nothing"
+
+    def gapped(day):
+        fake = synthetic_transport(day)
+        del fake._history[("USOSFR5 Curncy", "PX_LAST")]
+        return fake
+
+    monkeypatch.setattr("helixio_connect.synthetic_transport", gapped)
+    exec(sample, {"__name__": "__docs__"})
+    assert capsys.readouterr().out == (
+        "USD-SOFR-OIS:5Y USOSFR5 Curncy has no print on 2026-11-13\n"
+    )
+
+
 def test_the_overlay_sample_runs_as_written(desk_overlay):
     scope = {"__name__": "__docs__"}
-    exec(compile(readme_python()[3], GUIDE, "exec"), scope)
+    exec(compile(readme_python()[4], GUIDE, "exec"), scope)
     assert scope["source"].mapping.pillar("USD-SOFR-OIS", "5Y").security == "USOSFR5 BGN Curncy"
 
 
 def test_the_securities_sample_runs_as_written_under_the_fake_transport(fake_terminal, capsys):
-    exec(compile(readme_python()[4], GUIDE, "exec"), {"__name__": "__docs__"})
+    exec(compile(readme_python()[5], GUIDE, "exec"), {"__name__": "__docs__"})
     spot, quote, value = capsys.readouterr().out.strip().splitlines()
     assert float(spot) == 231.5
     assert quote == "(98.5, BondMeasure.CleanPrice)"
@@ -462,7 +479,7 @@ def test_the_equity_reference_sample_runs_as_written_under_the_fake_transport(
         fake.set_reference(security, "PARSEKYABLE_DES", security)
         fake.set_reference(security, "CRNCY", currency)
     scope = {"__name__": "__docs__"}
-    exec(compile(readme_python()[5], GUIDE, "exec"), scope)
+    exec(compile(readme_python()[6], GUIDE, "exec"), scope)
     assert scope["table"].to_dict()["currency"] == ["USD", "GBp"]
     assert "VOD LN Equity" in capsys.readouterr().out
 
@@ -483,7 +500,7 @@ def test_the_readme_states_the_securities_rules():
 
 @pytest.mark.live
 def test_live_the_securities_sample_runs_as_written(capsys):
-    exec(compile(readme_python()[4], GUIDE, "exec"), {"__name__": "__docs__"})
+    exec(compile(readme_python()[5], GUIDE, "exec"), {"__name__": "__docs__"})
     spot, quote, value = capsys.readouterr().out.strip().splitlines()[-3:]
     assert float(spot) > 0.0 and quote.endswith("'clean')") and float(value) > 0.0
 

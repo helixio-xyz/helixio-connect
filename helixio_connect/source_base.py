@@ -28,6 +28,7 @@ from .bloomberg.benchmarks import names_date
 from .bloomberg.engine import Engine, Run, _same_transport, only_fixings
 from .bloomberg.mapping import Mapping
 from .bloomberg.transport import Transport
+from .completeness import INCOMPLETE, FetchReport, Incomplete, IncompleteMarketData, Notes
 from .recording import Buffer, CachingTransport, Recording
 from .vendors import Vendor
 
@@ -53,6 +54,10 @@ class LiveSource:
     on first use.
 
     Set `cache=False` to ask the vendor on every fetch.
+
+    A strip, credit curve or vol surface answered only in part is refused with
+    `IncompleteMarketData`. Set `incomplete="warn"` to return it instead;
+    `last_report` lists what is missing either way.
     """
 
     vendor: ClassVar[Vendor]
@@ -62,11 +67,16 @@ class LiveSource:
         mapping: Mapping,
         transport: Transport | None,
         cache: bool = True,
+        incomplete: Incomplete = "raise",
     ) -> None:
         self.mapping = mapping
         if not isinstance(cache, bool):
             raise TypeError("cache must be True or False. File-backed caches are unsupported.")
+        if incomplete not in INCOMPLETE:
+            raise ValueError(f"incomplete must be one of {INCOMPLETE}, not {incomplete!r}")
         self.caching = cache
+        self.incomplete = incomplete
+        self._last_report: FetchReport | None = None
         self._given = transport
         self._built: Transport | None = None
         self._cache: Recording | None = None
@@ -106,6 +116,13 @@ class LiveSource:
         return self._cache
 
     @property
+    def last_report(self) -> FetchReport | None:
+        """What the last `fetch` or `refresh` left out or substituted, or
+        `None` before one and after one whose request failed. Where threads
+        share a source, read `IncompleteMarketData.report` instead."""
+        return self._last_report
+
+    @property
     def _engine(self) -> Engine:
         return Engine(self.mapping, self.vendor)
 
@@ -116,6 +133,7 @@ class LiveSource:
         date: datetime.date | None,
         bypass: bool,
         ask: Callable[[Run], _T],
+        notes: Notes | None = None,
     ) -> _T:
         """`ask`'s answer over `transport`, read through the cache.
 
@@ -127,8 +145,9 @@ class LiveSource:
         clock = _clock()
         today = clock._today()
         cache = self.cache
+        notes = Notes() if notes is None else notes
         if cache is None:
-            return ask(Run(today, transport))
+            return ask(Run(today, transport, notes))
         buffer = Buffer()
         caching = CachingTransport(
             transport,
@@ -140,7 +159,7 @@ class LiveSource:
             today=today,
             bypass=bypass,
         )
-        answer = ask(Run(today, caching))
+        answer = ask(Run(today, caching, notes))
         if buffer.forwarded:
             cache.commit(buffer, date, today, clock._now())
         return answer
@@ -149,6 +168,7 @@ class LiveSource:
         state = dict(self.__dict__)
         state["_built"] = None
         state["_cache"] = None
+        state["_last_report"] = None
         return state
 
     def __eq__(self, other: object) -> bool:
@@ -158,6 +178,7 @@ class LiveSource:
             and self._settings() == other._settings()
             and self.mapping == other.mapping
             and self.caching == other.caching
+            and self.incomplete == other.incomplete
             and _same_transport(self._given, other._given)
         )
 
@@ -172,19 +193,38 @@ class LiveSource:
     def fetch(self, demand: Any, as_of: Any) -> Any:
         """Everything in `demand` that the vendor holds and the mapping
         resolves, answered from the cache where it was already asked."""
-        return self._fetch_over(self.transport, demand, as_of)
+        return self._checked(demand, as_of)
 
     def refresh(self, demand: Any, as_of: Any) -> Any:
         """`fetch`, asking the vendor for everything `demand` needs whatever
         the cache holds, and replacing what it held for those requests. What
         helixio's `MarketContext.refresh` calls."""
-        return self._fetch_over(self.transport, demand, as_of, bypass=True)
+        return self._checked(demand, as_of, bypass=True)
+
+    def _checked(self, demand: Any, as_of: Any, bypass: bool = False) -> Any:
+        """The answer, reported on, and refused where it is incomplete and the
+        source does not accept that. What the vendor returned is cached first,
+        so asking again costs no request."""
+        self._last_report = None
+        notes = Notes()
+        answer = self._fetch_over(self.transport, demand, as_of, bypass, notes)
+        report = FetchReport(as_of, tuple(notes.issues))
+        self._last_report = report
+        if notes.partial and self.incomplete == "raise":
+            raise IncompleteMarketData(report)
+        return answer
 
     def _fetch_over(
-        self, transport: Transport, demand: Any, as_of: Any, bypass: bool = False
+        self,
+        transport: Transport,
+        demand: Any,
+        as_of: Any,
+        bypass: bool = False,
+        notes: Notes | None = None,
     ) -> Any:
         """`fetch`, asking `transport` in place of the source's own: the one
-        `record` reads a range of dates ahead through."""
+        `record` reads a range of dates ahead through. An incomplete answer is
+        returned, with what is missing added to `notes`."""
         import helixio as hlx
 
         engine = self._engine
@@ -194,6 +234,7 @@ class LiveSource:
             None if only_fixings(demand) else as_of,
             bypass,
             lambda run: engine.pieces(demand, as_of, run),
+            notes,
         )
         # Convert vendor and recording rows to Helixio's date-first format.
         for field in ("fx", "equity_spots", "future_prices"):

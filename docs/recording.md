@@ -127,7 +127,9 @@ for series in report.fixings:
   latest date or yesterday, whichever comes first.
 - Pass `fixings=()` to skip the additional fixing series. Check each date’s
   `answered` and `gaps` and each series’ `start`, `end` and `prints`.
-- A missing key appears in the report. A failed request raises an error.
+- A missing key appears in the report, and a curve with missing points does not
+  stop the recording. Pricing from that date later is refused unless the source
+  accepts [incomplete market data](guide.md#incomplete-market-data). A failed request raises an error.
   Previously completed dates stay cached. Connect rejects future dates
   before sending requests.
 

@@ -53,8 +53,10 @@ def filled(day, omit=()):
     return fake
 
 
-def source(fake, mapping=None):
-    return BloombergSource(mapping or Mapping.from_toml(PATTERN, "vols.toml"), transport=fake)
+def source(fake, mapping=None, **settings):
+    return BloombergSource(
+        mapping or Mapping.from_toml(PATTERN, "vols.toml"), transport=fake, **settings
+    )
 
 
 def answered(src, as_of, keys=(("fx_vol", "EUR/USD"),)):
@@ -213,7 +215,7 @@ def test_a_past_date_reads_that_dates_close():
 
 def test_a_missing_quote_is_left_out_and_logged_and_the_rest_kept(today, caplog):
     with caplog.at_level("WARNING"):
-        _, data = answered(source(filled(today, omit={("1M", "10RR")})), today)
+        _, data = answered(source(filled(today, omit={("1M", "10RR")}), incomplete="warn"), today)
     got = vols(data)
     assert ("EUR/USD", "1M", "10RR") not in got and len(got) == 9
     assert "EURUSD10R1M BGN Curncy" in caplog.text

@@ -25,6 +25,7 @@ from typing import Any
 from ..bloomberg.mapping import Mapping
 from ..bloomberg.settings import MappingError
 from ..bloomberg.transport import Transport
+from ..completeness import Incomplete
 from ..source_base import LiveSource
 from ..vendors import CUSTOMAPI
 from .transport import HttpTransport
@@ -64,6 +65,9 @@ class CustomApiSource(LiveSource):
     fetch. A `transport` passed here, such as a `FakeTransport`, is kept as
     given. `cache=True` keeps responses in memory. Set `cache=False` to
     ask the provider on every fetch. A refresh always asks the provider.
+
+    A curve with missing points is refused. Set `incomplete="warn"` to accept
+    it and read what is missing from `last_report`.
     """
 
     vendor = CUSTOMAPI
@@ -76,6 +80,7 @@ class CustomApiSource(LiveSource):
         timeout: float = 30.0,
         transport: Transport | None = None,
         cache: bool = True,
+        incomplete: Incomplete = "raise",
     ) -> None:
         if mapping is None:
             raise MappingError(
@@ -84,7 +89,7 @@ class CustomApiSource(LiveSource):
         loaded = mapping if isinstance(mapping, Mapping) else Mapping.load(mapping, shipped=False)
         refuse_unservable(loaded)
         _check_token_route(base_url, token_env)
-        super().__init__(loaded, transport, cache)
+        super().__init__(loaded, transport, cache, incomplete)
         self.base_url = base_url.rstrip("/")
         self.token_env = token_env
         self.timeout = timeout

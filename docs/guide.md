@@ -150,11 +150,42 @@ Check the [full mapping inventory](https://github.com/helixio-xyz/helixio-connec
 | Symptom | What to check |
 | --- | --- |
 | `SnapshotError` | Inspect missing keys and observation dates. Connect leaves gaps open and never substitutes an earlier close. |
-| `SourceError` | Inspect `__cause__` for a provider error, timeout or rejected request. |
+| `SourceError` caused by `IncompleteMarketData` | A curve, credit curve or volatility surface has quotes missing. The message names them. See [incomplete market data](#incomplete-market-data). |
+| Any other `SourceError` | Inspect `__cause__` for a provider error, timeout or rejected request. |
 | A curve segment is missing | Read the mapping warnings. A recipe can omit a segment when its strip is unmapped. |
 | A repeated fetch returns the same value | Sources reuse prior answers, including gaps. Use `cache=False` on a new source to bypass caching. A market also retains inputs it already fetched. |
 
 `market.refresh()` returns a new market with fresh inputs. Use `book.refresh_market_data(day)` to update a book. See [refresh examples](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/recording.md#refreshing).
+
+### Incomplete market data
+
+A curve can still be built when some of its points are missing, and its prices can then be materially wrong. Connect refuses such an answer. The error names each missing quote, even one beyond your trade's maturity, because the source cannot tell which points a trade needs.
+
+```python
+import datetime
+import helixio as hlx
+from helixio_connect import BloombergSource, IncompleteMarketData, synthetic_transport
+
+day = datetime.date(2026, 11, 13)
+terminal = synthetic_transport(day)
+source = BloombergSource(transport=terminal)
+try:
+    hlx.MarketContext(day).with_data_source(source).fetch([("discount", "USD")])
+except hlx.SourceError as error:
+    if not isinstance(error.__cause__, IncompleteMarketData):
+        raise
+    for issue in error.__cause__.report.omitted:
+        print(issue.key, issue.security, issue.reason)
+```
+
+To accept partial answers, create the source with `incomplete="warn"` and check `source.last_report` after each fetch:
+
+- `omitted` lists the quotes that were left out, and `complete` is true when there are none.
+- `substituted` lists quotes answered another way: an earlier deposit print, a modelled or zero convexity adjustment, or an assumed credit coupon. These never cause a refusal.
+
+The report covers the source's last `fetch` or `refresh`. It holds no quote values, and pickling a source drops it.
+
+**Upgrading from 0.2.0:** earlier versions returned partial curves and only logged a warning. Code that relies on that now gets a `SourceError`. Fix the missing data, or set `incomplete="warn"`.
 
 ## Your own mapping
 

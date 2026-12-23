@@ -281,7 +281,7 @@ def _fake_generic(
     bank's seeded meetings from `observed` on, as decisions or as the days they
     take effect to match the strip's `dates`; for a futures generic the
     template's own contracts still trading, each named contract with a
-    convexity bias rising along the strip."""
+    convexity adjustment of zero."""
     import helixio as hlx
 
     from .generic import _seeded
@@ -318,7 +318,7 @@ def _fake_generic(
     if strip.contract_field is not None:
         fake.set_reference(row.security, strip.contract_field, ticker)
     if strip.convexity_field is not None:
-        fake.set_reference(f"{ticker} {yellow}".strip(), strip.convexity_field, 0.1 * (i + 1))
+        fake.set_reference(f"{ticker} {yellow}".strip(), strip.convexity_field, 0.0)
 
 
 def _fake_version(entry: Any, back: int) -> int:
