@@ -54,10 +54,6 @@ With Helixio 0.2.0, the NPV is USD 3,940,322.97. All four requests show `answere
 
 Connect includes instrument mappings and generates synthetic observations for testing. Live and historical data require your own access and entitlements. See [Data access and use](https://github.com/helixio-xyz/helixio-connect/blob/main/DISCLAIMER.md).
 
-## Account histories
-
-`VenueHistory` reads the fills, funding, fees, transfers and settlements a trading venue reports for your account, from records you export or fetch yourself. It removes repeats, keeps corrected versions, and lists missing pages, records and sequence numbers. It sends no requests and places no orders. See [Account histories](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/venue-history.md).
-
 ## Links
 
 [helixio.xyz](https://helixio.xyz) · [Docs](https://helixio.xyz/docs/) · [Connect guide](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/guide.md) · [Historical closes](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/historical.md) · [Examples](https://github.com/helixio-xyz/helixio-connect/blob/main/examples/README.md) · [Contributing](https://github.com/helixio-xyz/helixio-connect/blob/main/CONTRIBUTING.md) · [License](https://github.com/helixio-xyz/helixio-connect/blob/main/LICENSE.md)
