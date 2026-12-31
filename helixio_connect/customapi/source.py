@@ -25,7 +25,7 @@ from typing import Any
 from ..bloomberg.mapping import Mapping
 from ..bloomberg.settings import MappingError
 from ..bloomberg.transport import Transport
-from ..completeness import Incomplete
+from ..completeness import MAX_QUOTE_AGE, Incomplete, OldQuotes
 from ..source_base import LiveSource
 from ..vendors import CUSTOMAPI
 from .transport import HttpTransport
@@ -68,6 +68,9 @@ class CustomApiSource(LiveSource):
 
     A curve with missing points is refused. Set `incomplete="warn"` to accept
     it and read what is missing from `last_report`.
+
+    A quote last updated more than `max_quote_age` business days ago is listed
+    in `last_report.old`. Set `old_quotes="raise"` to refuse it.
     """
 
     vendor = CUSTOMAPI
@@ -81,6 +84,8 @@ class CustomApiSource(LiveSource):
         transport: Transport | None = None,
         cache: bool = True,
         incomplete: Incomplete = "raise",
+        max_quote_age: int | None = MAX_QUOTE_AGE,
+        old_quotes: OldQuotes = "warn",
     ) -> None:
         if mapping is None:
             raise MappingError(
@@ -89,7 +94,7 @@ class CustomApiSource(LiveSource):
         loaded = mapping if isinstance(mapping, Mapping) else Mapping.load(mapping, shipped=False)
         refuse_unservable(loaded)
         _check_token_route(base_url, token_env)
-        super().__init__(loaded, transport, cache, incomplete)
+        super().__init__(loaded, transport, cache, incomplete, max_quote_age, old_quotes)
         self.base_url = base_url.rstrip("/")
         self.token_env = token_env
         self.timeout = timeout

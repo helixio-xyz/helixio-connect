@@ -28,7 +28,17 @@ from .bloomberg.benchmarks import names_date
 from .bloomberg.engine import Engine, Run, _same_transport, only_fixings
 from .bloomberg.mapping import Mapping
 from .bloomberg.transport import Transport
-from .completeness import INCOMPLETE, FetchReport, Incomplete, IncompleteMarketData, Notes
+from .completeness import (
+    INCOMPLETE,
+    MAX_QUOTE_AGE,
+    OLD_QUOTES,
+    FetchReport,
+    Incomplete,
+    IncompleteMarketData,
+    Notes,
+    OldMarketData,
+    OldQuotes,
+)
 from .recording import Buffer, CachingTransport, Recording
 from .vendors import Vendor
 
@@ -58,6 +68,10 @@ class LiveSource:
     A strip, credit curve or vol surface answered only in part is refused with
     `IncompleteMarketData`. Set `incomplete="warn"` to return it instead;
     `last_report` lists what is missing either way.
+
+    A current quote last updated more than `max_quote_age` business days ago
+    is logged and listed in `last_report.old`. Set `old_quotes="raise"` to
+    refuse it with `OldMarketData`, or `max_quote_age=None` for no limit.
     """
 
     vendor: ClassVar[Vendor]
@@ -68,14 +82,30 @@ class LiveSource:
         transport: Transport | None,
         cache: bool = True,
         incomplete: Incomplete = "raise",
+        max_quote_age: int | None = MAX_QUOTE_AGE,
+        old_quotes: OldQuotes = "warn",
     ) -> None:
         self.mapping = mapping
         if not isinstance(cache, bool):
             raise TypeError("cache must be True or False. File-backed caches are unsupported.")
         if incomplete not in INCOMPLETE:
             raise ValueError(f"incomplete must be one of {INCOMPLETE}, not {incomplete!r}")
+        if max_quote_age is not None and (
+            isinstance(max_quote_age, bool)
+            or not isinstance(max_quote_age, int)
+            or max_quote_age < 0
+        ):
+            raise ValueError(
+                f"max_quote_age must be a number of business days or None, not {max_quote_age!r}"
+            )
+        if old_quotes not in OLD_QUOTES:
+            raise ValueError(f"old_quotes must be one of {OLD_QUOTES}, not {old_quotes!r}")
+        if old_quotes == "raise" and max_quote_age is None:
+            raise ValueError('old_quotes="raise" needs a max_quote_age')
         self.caching = cache
         self.incomplete = incomplete
+        self.max_quote_age = max_quote_age
+        self.old_quotes = old_quotes
         self._last_report: FetchReport | None = None
         self._given = transport
         self._built: Transport | None = None
@@ -117,9 +147,10 @@ class LiveSource:
 
     @property
     def last_report(self) -> FetchReport | None:
-        """What the last `fetch` or `refresh` left out or substituted, or
-        `None` before one and after one whose request failed. Where threads
-        share a source, read `IncompleteMarketData.report` instead."""
+        """What the last `fetch` or `refresh` left out, substituted or answered
+        with an old quote, or `None` before one and after one whose request
+        failed. Where threads share a source, read the `report` of the
+        `IncompleteMarketData` or `OldMarketData` raised instead."""
         return self._last_report
 
     @property
@@ -179,6 +210,8 @@ class LiveSource:
             and self.mapping == other.mapping
             and self.caching == other.caching
             and self.incomplete == other.incomplete
+            and self.max_quote_age == other.max_quote_age
+            and self.old_quotes == other.old_quotes
             and _same_transport(self._given, other._given)
         )
 
@@ -202,17 +235,22 @@ class LiveSource:
         return self._checked(demand, as_of, bypass=True)
 
     def _checked(self, demand: Any, as_of: Any, bypass: bool = False) -> Any:
-        """The answer, reported on, and refused where it is incomplete and the
-        source does not accept that. What the vendor returned is cached first,
+        """The answer, reported on, and refused where it is incomplete or
+        old and the source does not accept that. What the vendor returned is cached first,
         so asking again costs no request."""
         self._last_report = None
-        notes = Notes()
+        notes = Notes(self.max_quote_age)
         answer = self._fetch_over(self.transport, demand, as_of, bypass, notes)
         report = FetchReport(as_of, tuple(notes.issues))
         self._last_report = report
         if notes.partial and self.incomplete == "raise":
             raise IncompleteMarketData(report)
+        self._refuse_old(report)
         return answer
+
+    def _refuse_old(self, report: FetchReport) -> None:
+        if report.old and self.old_quotes == "raise":
+            raise OldMarketData(report)
 
     def _fetch_over(
         self,
@@ -264,7 +302,8 @@ class LiveSource:
 
     def securities(self, ask: Any) -> Any:
         """Bond reference data for `ask.ids`, as helixio `BondSpec` values, with
-        their clean prices where the ask wants quotes."""
+        their clean prices where the ask wants quotes. An old price is logged or
+        refused as `fetch` does, and is not listed in `last_report`."""
         return self._securities(ask, bypass=False)
 
     def refresh_securities(self, ask: Any) -> Any:
@@ -273,12 +312,17 @@ class LiveSource:
 
     def _securities(self, ask: Any, bypass: bool) -> Any:
         engine = self._engine
+        notes = Notes(self.max_quote_age)
         # A benchmark's curve members belong to the date they were read for,
         # quotes wanted or not, so that date's cache resolves the name.
-        return self._answered(
+        answer = self._answered(
             engine,
             self.transport,
             names_date(ask) or ask.quotes_as_of,
             bypass,
             lambda run: engine.securities(ask, run),
+            notes,
         )
+        if ask.quotes_as_of is not None:
+            self._refuse_old(FetchReport(ask.quotes_as_of, tuple(notes.issues)))
+        return answer

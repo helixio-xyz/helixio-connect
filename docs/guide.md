@@ -151,6 +151,7 @@ Check the [full mapping inventory](https://github.com/helixio-xyz/helixio-connec
 | --- | --- |
 | `SnapshotError` | Inspect missing keys and observation dates. Connect leaves gaps open and never substitutes an earlier close. |
 | `SourceError` caused by `IncompleteMarketData` | A curve, credit curve or volatility surface has quotes missing. The message names them. See [incomplete market data](#incomplete-market-data). |
+| `SourceError` caused by `OldMarketData` | A quote is older than the limit you set. See [old quotes](#old-quotes). |
 | Any other `SourceError` | Inspect `__cause__` for a provider error, timeout or rejected request. |
 | A curve segment is missing | Read the mapping warnings. A recipe can omit a segment when its strip is unmapped. |
 | A repeated fetch returns the same value | Sources reuse prior answers, including gaps. Use `cache=False` on a new source to bypass caching. A market also retains inputs it already fetched. |
@@ -182,6 +183,19 @@ To accept partial answers, create the source with `incomplete="warn"` and check 
 
 - `omitted` lists the quotes that were left out, and `complete` is true when there are none.
 - `substituted` lists quotes answered another way: an earlier deposit print, a modelled or zero convexity adjustment, or an assumed credit coupon. These never cause a refusal.
+
+### Old quotes
+
+A provider can keep returning a quote that stopped updating. A quote for today that was last updated more than five business days ago is still used, and Connect logs a warning and lists it in `source.last_report.old` with its date. Business days are Monday to Friday, with no holiday calendar.
+
+Two settings on the source control this, as in `BloombergSource(max_quote_age=2, old_quotes="raise")`:
+
+- `max_quote_age` sets the limit in business days. `None` turns the check off.
+- `old_quotes="raise"` refuses the fetch with a `SourceError` caused by `OldMarketData`, which names each old quote. Some instruments trade rarely, so choose a limit that suits everything you fetch.
+
+A bond price fetched with its security details is checked too, but appears only in the log or the error. Past dates need no check, because Connect reads each one from that day's own prints. The only exception is the earlier deposit print that `deposit_carry_days` allows, which `substituted` lists.
+
+### Reading the report
 
 The report covers the source's last `fetch` or `refresh`. It holds no quote values, and pickling a source drops it.
 

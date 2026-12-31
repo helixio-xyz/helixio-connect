@@ -15,7 +15,7 @@ import os
 from collections.abc import Sequence
 from typing import Any
 
-from ..completeness import Incomplete
+from ..completeness import MAX_QUOTE_AGE, Incomplete, OldQuotes
 from ..recording import Buffer, CachingTransport, Recording
 from ..source_base import LiveSource
 from ..vendors import BLOOMBERG, BLOOMBERG_DUMMY
@@ -53,6 +53,9 @@ class BloombergSource(LiveSource):
 
     A curve with missing points is refused. Set `incomplete="warn"` to accept
     it and read what is missing from `last_report`.
+
+    A quote last updated more than `max_quote_age` business days ago is listed
+    in `last_report.old`. Set `old_quotes="raise"` to refuse it.
     """
 
     vendor = BLOOMBERG
@@ -66,12 +69,16 @@ class BloombergSource(LiveSource):
         timeout: float = 30.0,
         cache: bool = True,
         incomplete: Incomplete = "raise",
+        max_quote_age: int | None = MAX_QUOTE_AGE,
+        old_quotes: OldQuotes = "warn",
     ) -> None:
         super().__init__(
             mapping if isinstance(mapping, Mapping) else Mapping.load(mapping),
             transport,
             cache,
             incomplete,
+            max_quote_age,
+            old_quotes,
         )
         self.host = host
         self.port = port
@@ -104,12 +111,16 @@ class BloombergDummySource(LiveSource):
         seed: int = 42,
         cache: bool = True,
         incomplete: Incomplete = "raise",
+        max_quote_age: int | None = MAX_QUOTE_AGE,
+        old_quotes: OldQuotes = "warn",
     ) -> None:
         super().__init__(
             mapping if isinstance(mapping, Mapping) else Mapping.load(mapping),
             None,
             cache,
             incomplete,
+            max_quote_age,
+            old_quotes,
         )
         self.seed = seed
 

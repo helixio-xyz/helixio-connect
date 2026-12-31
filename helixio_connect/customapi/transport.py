@@ -35,6 +35,9 @@ API_VERSION = 1
 #: How much of an error answer's body a failure quotes.
 _BODY_QUOTED = 500
 
+#: How many times a request with a token follows redirects within its server.
+_REDIRECTS = 5
+
 
 class CustomApiError(TransportError):
     """The market data API could not be reached, or a request failed as a whole.
@@ -235,17 +238,8 @@ class HttpTransport:
         """The JSON body of a GET, or a `CustomApiError` saying why there is none."""
         query = urllib.parse.urlencode(params, safe=",") if params else ""
         url = f"{self.base_url}{path}" + (f"?{query}" if query else "")
-        headers = {"Accept": "application/json", "User-Agent": "helixio-connect"}
-        if self._token is not None:
-            headers["Authorization"] = f"Bearer {self._token}"
-        request = urllib.request.Request(url, headers=headers, method="GET")
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as answer:
-                raw = answer.read()
-        except urllib.error.HTTPError as failure:
-            detail = _quoted(failure.read().decode("utf-8", "replace")) if failure.fp else ""
-            reason = f"{failure.code} {failure.reason}" + (f": {detail}" if detail else "")
-            raise CustomApiError(f"{self.base_url}{path} answered {reason}") from None
+            status, reason, raw = get(url, "helixio-connect", self._token, self.timeout)
         except TimeoutError as failure:
             raise CustomApiError(
                 f"{self.base_url}{path} did not answer within {self.timeout:g}s"
@@ -258,10 +252,54 @@ class HttpTransport:
             raise CustomApiError(
                 f"{self.base_url}{path} could not be reached: {failure}"
             ) from failure
+        if not 200 <= status < 300:
+            detail = _quoted(raw.decode("utf-8", "replace"))
+            said = f"{status} {reason}" + (f": {detail}" if detail else "")
+            raise CustomApiError(f"{self.base_url}{path} answered {said}")
         try:
             return json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as failure:
             raise _shape(path, f"the answer is not JSON ({failure})") from None
+
+
+def get(url: str, agent: str, token: str | None, timeout: float) -> tuple[int, str, bytes]:
+    """The status, reason and body a GET of `url` is answered with.
+
+    `token` is sent to the scheme, host and port of `url` alone. A redirect
+    within them is followed with it; one that ends anywhere else is refused
+    with a `URLError`, and the token is not sent there.
+    """
+    server = _origin(url)
+    for _ in range(_REDIRECTS + 1):
+        headers = {"Accept": "application/json", "User-Agent": agent}
+        request = urllib.request.Request(url, headers=headers, method="GET")
+        if token is not None:
+            # urllib copies an ordinary header to wherever it is redirected.
+            request.add_unredirected_header("Authorization", f"Bearer {token}")
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as reply:
+                answer = reply.status, reply.reason, reply.read()
+                answered_at = reply.geturl()
+        except urllib.error.HTTPError as failure:
+            answer = failure.code, failure.reason, failure.read() if failure.fp else b""
+            answered_at = failure.geturl()
+        if token is None or answered_at == url:
+            return answer
+        if _origin(answered_at) != server:
+            scheme, host, port = _origin(answered_at)
+            raise urllib.error.URLError(
+                f"it redirects to {scheme}://{host}:{port}, and a token is sent only to the "
+                f"server it was given for"
+            )
+        # Redirected within the server, where it was asked without the token.
+        url = answered_at
+    raise urllib.error.URLError("it redirects too many times")
+
+
+def _origin(url: str) -> tuple[str, str | None, int | None]:
+    """The scheme, host and port of `url`."""
+    parts = urllib.parse.urlsplit(url)
+    return parts.scheme, parts.hostname, parts.port or {"http": 80, "https": 443}.get(parts.scheme)
 
 
 def _override_params(overrides: Overrides | None) -> list[tuple[str, str]]:

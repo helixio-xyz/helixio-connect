@@ -15,6 +15,8 @@ you explicitly set `HELIXIO_CONNECT_LIVE=1` and include the `live` marker.
 [CI](.github/workflows/ci.yml) runs on every pull request and on every push
 to `main`, on Linux with Python 3.12, 3.13 and 3.14. It installs the pinned Helixio
 release from PyPI, then runs `python scripts/offline_ci.py`, Ruff and mypy.
+A separate job runs the tests and mypy against the latest Helixio release, which
+is what a new install of Connect gets.
 
 Use a pull request for changes to `main`. CI runs the examples in the README
 and guides, including documentation-only changes.

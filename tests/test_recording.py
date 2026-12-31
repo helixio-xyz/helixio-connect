@@ -380,6 +380,23 @@ def test_a_gap_is_reported_and_raises_nothing(clock):
     assert ("strip", "USD-SOFR-OIS:10Y") in day.answered
 
 
+def test_fx_vols_are_reported_quote_by_quote(clock):
+    clock(MON)
+    fake = terminal(FRI)
+    del fake._history[("EURUSDV3M BGN Curncy", "PX_LAST")]
+    (day,) = record(BloombergSource(transport=fake), FRI, [("fx_vol", "EUR/USD")], fixings=()).dates
+    assert day.gaps == (("fx_vol", "EUR-USD-FXVOL:3M:ATM"),)
+    pillars = Mapping.load().vol_strip("EUR/USD")[1]
+    assert {key for _, key in day.answered} == {p.key for p in pillars} - {"EUR-USD-FXVOL:3M:ATM"}
+
+
+def test_an_unmapped_vol_surface_is_a_gap_under_its_pair(clock):
+    clock(MON)
+    source = BloombergSource(Mapping([]), transport=terminal(FRI))
+    (day,) = record(source, FRI, [("fx_vol", "EUR/USD")], fixings=()).dates
+    assert (day.answered, day.gaps) == ((), (("fx_vol", "EUR/USD"),))
+
+
 def test_a_failed_request_raises_and_the_dates_before_it_stay_recorded(clock):
     clock(TUE)
     fake = terminal(FRI, MON)

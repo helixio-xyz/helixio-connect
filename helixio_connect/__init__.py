@@ -25,7 +25,7 @@ from .bloomberg import (
     equity_reference,
     synthetic_transport,
 )
-from .completeness import FetchReport, IncompleteMarketData, QuoteIssue
+from .completeness import FetchReport, IncompleteMarketData, OldMarketData, QuoteIssue
 from .customapi import CustomApiError, CustomApiSource, HttpTransport
 from .record import RecordReport, default_keys, record
 from .recording import Recording, RecordingError
@@ -45,6 +45,7 @@ __all__ = [
     "Mapping",
     "MappingError",
     "MappingRow",
+    "OldMarketData",
     "QuoteIssue",
     "RecordReport",
     "Recording",
