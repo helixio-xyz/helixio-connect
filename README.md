@@ -2,7 +2,7 @@
 
 Open source · Apache 2.0
 
-**Your market data, your choice of provider.** Connect supplies the [Helixio](https://github.com/helixio-xyz/helixio) quantitative fixed income library with quotes, fixings and security details for fixed income analytics. Start with synthetic data, connect your own API or use a Bloomberg Terminal.
+**Your market data, your choice of provider.** Connect supplies the [Helixio](https://github.com/helixio-xyz/helixio) quantitative fixed income library with quotes, fixings and security details for fixed income analytics. Start with synthetic data, load a CSV file or DataFrame, connect your own API or use a Bloomberg Terminal.
 
 ## Install
 
@@ -12,7 +12,7 @@ Use Python 3.12 or later. To install or upgrade to the latest stable release fro
 python -m pip install --upgrade helixio-connect
 ```
 
-From a source checkout, run `python -m pip install .` instead. Both commands install [Helixio](https://pypi.org/project/helixio/) automatically. The synthetic and custom API sources work with the base package.
+From a source checkout, run `python -m pip install .` instead. Both commands install [Helixio](https://pypi.org/project/helixio/) automatically. The synthetic, table and custom API sources work with the base package.
 
 For the optional coding assistant integration, see [AI skills](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/guide.md#ai-skills).
 
@@ -49,6 +49,7 @@ With Helixio 0.2.0, the NPV is USD 3,940,322.97. All four requests show `answere
 | Source | Python class | What you need |
 |---|---|---|
 | [Synthetic data](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/guide.md#try-it-without-a-terminal) | `BloombergDummySource` | A seed and a valuation date. Runs offline. |
+| [CSV file or DataFrame](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/table.md) | `TableSource` | Your quotes in a CSV file, pandas or polars. No mapping file. |
 | [Your own API](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/customapi.md) | `CustomApiSource` | An HTTP service and a mapping file for your identifiers. |
 | [Bloomberg](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/guide.md#optional-bloomberg-integration) | `BloombergSource` | The `bloomberg` extra and a signed-in Terminal on Windows. |
 

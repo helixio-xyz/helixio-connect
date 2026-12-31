@@ -62,7 +62,7 @@ helixio-connect = "helixio_connect.__main__:main"
 [project.optional-dependencies]
 # Only live Terminal access requires xbbg.
 bloomberg = ["xbbg>=1,<2"]
-dev = ["hatchling>=1.25", "pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+dev = ["hatchling>=1.25", "pytest>=8", "ruff>=0.6", "mypy>=1.11", "pandas>=2", "polars>=1"]
 
 [tool.hatch.version]
 path = "helixio_connect/__init__.py"

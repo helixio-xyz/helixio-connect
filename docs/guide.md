@@ -5,6 +5,7 @@ Helixio Connect is the market data link for [Helixio](https://github.com/helixio
 | What you have | Source | Start here |
 | --- | --- | --- |
 | No data provider | `BloombergDummySource` | [Price a swap offline](#try-it-without-a-terminal) |
+| Quotes in a CSV file, pandas or polars | `TableSource` | [Price from a table](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/table.md) |
 | An internal HTTP service | `CustomApiSource` | [Map your fields](#your-own-market-data-server) |
 | A signed-in Terminal on Windows | `BloombergSource` | [Connect to Bloomberg](#optional-bloomberg-integration) |
 
@@ -301,6 +302,7 @@ See the [security policy](https://github.com/helixio-xyz/helixio-connect/blob/ma
 ## Project guides
 
 - [Mapping reference](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/mapping.md) and [Terminal verification](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/mapping.md#verifying-against-a-terminal)
+- [Quotes from a CSV file or a DataFrame](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/table.md)
 - [Custom API contract](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/customapi.md) and [transport examples](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/transport.md)
 - [Caching and refresh](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/recording.md) and [historical requests](https://github.com/helixio-xyz/helixio-connect/blob/main/docs/historical.md)
 - [Contributing](https://github.com/helixio-xyz/helixio-connect/blob/main/CONTRIBUTING.md)
