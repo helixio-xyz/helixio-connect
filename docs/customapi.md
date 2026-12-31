@@ -236,7 +236,9 @@ fails the first fetch, naming it.
 
 A token is sent only over `https`, or to this machine (`localhost`,
 `127.0.0.1`, `::1`): building a source with a token and a plain `http` URL to
-another host fails.
+another host fails. A redirect to another scheme, host or port is refused
+without sending the token there. Set the base URL to the address it redirects
+to instead.
 
 ## Failures and gaps
 

@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from dataclasses import field as _field
 from typing import TYPE_CHECKING, Any
 
-from ..completeness import Notes
+from ..completeness import Notes, business_days_before
 from . import benchmarks, generic
 from .bonds import (
     bond_spec,
@@ -482,6 +482,7 @@ class Engine:
                     )
                 else:
                     quotes.append((identifier, value, "clean", observed))
+                    run.notes.observed("bond_quote", identifier, security, observed, run.today)
         else:
             quotes = self._priced(
                 {i: self._priced_security(s, d) for i, (s, d) in held.items()}, wanted, run
@@ -518,6 +519,7 @@ class Engine:
                     )
                 else:
                     quotes.append((identifier, value, "clean", observed))
+                    run.notes.observed("bond_quote", identifier, security, observed, run.today)
             return self._as_clean(quotes, {i: d for i, (_, d) in found.items()})
         found = resolve(run.transport, self.mapping, ids, terms)
         return self._as_clean(
@@ -553,6 +555,8 @@ class Engine:
         for identifier, name in securities.items():
             if name in values:
                 quotes.append((identifier, values[name][0], "clean", values[name][1]))
+                if as_of >= run.today:
+                    run.notes.observed("bond_quote", identifier, name, values[name][1], run.today)
             else:
                 log.warning(
                     "security %s has no %s on %s; the bond quote %s is left out",
@@ -675,6 +679,7 @@ class Engine:
                         _omitted(run.notes, row, f"was last updated on {observed}, after {as_of}")
                     else:
                         quotes[(row.kind, row.key)] = (value, observed)
+                        run.notes.observed(_family(row), row.key, row.security, observed, run.today)
         else:
             by_field: dict[tuple[str, _Overrides], list[MappingRow]] = {}
             for row in rows:
@@ -721,7 +726,7 @@ class Engine:
         deposits = [row for row in unprinted if row.kind == "strip" and _is_deposit(row.template)]
         if days <= 0 or not deposits:
             return {}
-        start = _business_days_before(as_of, days)
+        start = business_days_before(as_of, days)
         carried: dict[_Key, _Quote] = {}
         groups: dict[tuple[str, _Overrides], list[MappingRow]] = {}
         for row in deposits:
@@ -980,16 +985,6 @@ def _is_deposit(template: str | None) -> bool:
         return str(hlx.templates.get(template).family()) == "deposit"
     except ValueError:
         return False
-
-
-def _business_days_before(day: datetime.date, count: int) -> datetime.date:
-    """The date `count` business days before `day`, Monday to Friday; no
-    holiday calendar is applied."""
-    while count > 0:
-        day -= datetime.timedelta(days=1)
-        if day.weekday() < 5:
-            count -= 1
-    return day
 
 
 def _securities(rows: list[MappingRow]) -> list[str]:

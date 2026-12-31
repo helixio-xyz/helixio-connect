@@ -47,7 +47,8 @@ class RecordedDate:
 
     `answered` and `gaps` name each key as `(family, key)`: a fixed pillar as
     `("strip", "USD-SOFR-OIS:5Y")`, a strip of generic pillars by its template,
-    a spot by its pair. `intraday` is a date recorded on the date itself.
+    a spot by its pair, a vol quote as `("fx_vol", "EUR-USD-FXVOL:3M:ATM")`, or
+    by its pair where no strip is mapped. `intraday` is a date recorded on the date itself.
     """
 
     as_of: datetime.date
@@ -324,6 +325,16 @@ class _Seen:
                 got = set(records[column])
                 for key in asked:
                     note((family, key), key in got)
+            vols = answer.fx_vols.to_dict()
+            got_vols = set(zip(vols["pair"], vols["tenor"], vols["quote"], strict=True))
+            for pair in demand.fx_vols:
+                surface = mapping.vol_strip(pair)
+                if surface is None:
+                    note(("fx_vol", pair), False)
+                    continue
+                for row in surface[1]:
+                    tenor, _, quote = str(row.locator).partition(":")
+                    note(("fx_vol", row.key), (pair, tenor, quote) in got_vols)
             fixed = answer.fixings.to_dict()
             got_fixings = set(zip(fixed["series"], fixed["date"], strict=True))
             for series, date in zip(demand.fixings["series"], demand.fixings["date"], strict=True):

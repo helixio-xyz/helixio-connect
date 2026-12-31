@@ -30,3 +30,22 @@ jobs:
         run: ruff format --check .
       - name: Types
         run: mypy
+
+  latest-helixio:
+    # What a new install gets: Connect sets no upper bound on helixio.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install development requirements
+        run: python -m pip install -r requirements-dev.txt
+      - name: Upgrade to the latest Helixio release
+        run: |
+          python -m pip install --upgrade helixio
+          python -m pip show helixio
+      - name: Tests and package checks, no vendor access
+        run: python scripts/offline_ci.py
+      - name: Types
+        run: mypy

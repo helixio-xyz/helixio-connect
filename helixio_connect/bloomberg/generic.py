@@ -184,6 +184,8 @@ def _meetings(
         start, end = _effective(strip, decision, following)
         assert read.value is not None and read.observed is not None
         answered.append(((f"{start} - {end}", row.convert(read.value)), read.observed))
+        if as_of >= today:
+            notes.observed("strip", row.key, row.security, read.observed, today)
         windows.append((start, end))
     notes.answered(len(answered), len(reads))
     return answered, windows
@@ -371,6 +373,8 @@ def _futures(
         assert read.value is not None and read.observed is not None
         month = f"{contract.start.year}-{contract.start.month:02d}"
         answered.append(((month, row.convert(read.value), convexity), read.observed))
+        if as_of >= today:
+            notes.observed("strip", row.key, row.security, read.observed, today)
     missing = wanted - len(answered)
     if missing > 0 and answered:
         log.warning(

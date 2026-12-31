@@ -17,12 +17,11 @@ import json
 import os
 import urllib.error
 import urllib.parse
-import urllib.request
 import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from .transport import API_NAME, API_VERSION
+from .transport import API_NAME, API_VERSION, get
 
 #: The most ids the too-many-ids check will list in one URL.
 _MOST_LISTED = 2000
@@ -218,16 +217,8 @@ def _get(
 ) -> _Answer:
     query = urllib.parse.urlencode(params, safe=",")
     url = f"{base}{path}" + (f"?{query}" if query else "")
-    headers = {"Accept": "application/json", "User-Agent": "helixio-connect check-api"}
-    if token is not None:
-        headers["Authorization"] = f"Bearer {token}"
-    request = urllib.request.Request(url, headers=headers, method="GET")
-    status: int | None
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as reply:
-            status, raw = reply.status, reply.read()
-    except urllib.error.HTTPError as failure:
-        status, raw = failure.code, failure.read() if failure.fp else b""
+        status, _, raw = get(url, "helixio-connect check-api", token, timeout)
     except (urllib.error.URLError, OSError) as failure:
         return _Answer(None, None, str(getattr(failure, "reason", failure)))
     try:
