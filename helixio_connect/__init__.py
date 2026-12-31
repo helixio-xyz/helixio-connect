@@ -7,7 +7,7 @@ from a CSV file or a DataFrame.
 Live sources cache responses in memory only.
 """
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 from .bloomberg import (
     CURVE_490,

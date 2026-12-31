@@ -34,7 +34,7 @@ Build and inspect both distributions locally from a clean checkout.
 ```sh
 python -m pip install build twine
 python -m build
-python tests/distribution_check.py v0.3.0 dist
+python tests/distribution_check.py v0.4.0 dist
 python -m twine check --strict dist/*
 ```
 
