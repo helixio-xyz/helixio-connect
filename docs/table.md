@@ -14,27 +14,26 @@ day = datetime.date(2026, 9, 25)
 quotes = pd.DataFrame(
     {
         "key": ["USD-SOFR-OIS:1Y", "USD-SOFR-OIS:2Y", "USD-SOFR-OIS:5Y", "USD-SOFR-OIS:10Y"],
-        "date": day,
         "value": [3.80, 3.65, 3.60, 3.75],
         "scale": 0.01,
     }
 )
 
-hlx.set_data_source(TableSource(quotes))
+hlx.set_data_source(TableSource(quotes, date=day))
 swap = hlx.templates.get("USD-SOFR-OIS").vanilla_swap(
     day, "5Y", fixed_rate=0.04, notional=100_000_000, side=hlx.products.Side.Receiver
 )
 print(hlx.Book().add("SWAP-1", swap, 1.0).npv(as_of=day))
 ```
 
-A polars DataFrame with the same columns works the same way. So does a CSV file, with `TableSource("quotes.csv")`:
+A polars DataFrame with the same columns works the same way. So does a CSV file, with `TableSource("quotes.csv", date=day)`:
 
 ```csv
-key,date,value,scale
-USD-SOFR-OIS:1Y,2026-09-25,3.80,0.01
-USD-SOFR-OIS:2Y,2026-09-25,3.65,0.01
-USD-SOFR-OIS:5Y,2026-09-25,3.60,0.01
-USD-SOFR-OIS:10Y,2026-09-25,3.75,0.01
+key,value,scale
+USD-SOFR-OIS:1Y,3.80,0.01
+USD-SOFR-OIS:2Y,3.65,0.01
+USD-SOFR-OIS:5Y,3.60,0.01
+USD-SOFR-OIS:10Y,3.75,0.01
 ```
 
 Connect does not install pandas or polars. Install the one you use.
@@ -44,11 +43,20 @@ Connect does not install pandas or polars. Install the one you use.
 | Column | What it holds |
 | --- | --- |
 | `key` | Helixio's name for the quote, from the table below. |
-| `date` | The day the quote is for. In a CSV file, write it as `2026-09-25`. |
 | `value` | The number. An empty cell or NaN means there is no quote. |
+| `date` | Optional. The day the quote was observed, written as `2026-09-25` in a CSV file. |
 | `scale` | Optional. The value is multiplied by it, so use `0.01` for percent and `0.0001` for basis points. An empty cell means 1. |
 
 Other columns are ignored. If your keys or dates are in a DataFrame's index, call `reset_index()` first. Two rows with the same key and date are refused.
+
+## Dates
+
+Connect needs to know the day each quote was observed, so that it never prices from an old one unnoticed. There are two ways to say it.
+
+- **One day of quotes:** leave out the `date` column and give the date once, as in `TableSource("quotes.csv", date=day)`.
+- **Several days, or fixings:** add a `date` column. You can then price as of any date in the table.
+
+You can combine them: `date=` fills the empty cells of a `date` column. A row with no date from either is refused.
 
 ## Keys and units
 
@@ -78,14 +86,14 @@ Helixio normally builds a USD curve from a deposit, meetings, futures and swaps.
 ## Missing quotes
 
 - **Dates must match.** A quote is used only on its own date. Nothing is filled in or carried forward, so price as of a date in your table.
-- **Partial curves are refused.** If your table has a 5Y point on some dates and not on the one you price, the error is `IncompleteMarketData` and names it. The same goes for a volatility surface. Set `TableSource(quotes, incomplete="warn")` to accept it, and read `source.last_report`.
+- **Partial curves are refused.** If your table has a 5Y point on some dates and not on the one you price, the error is `IncompleteMarketData` and names it. The same goes for a volatility surface. Set `incomplete="warn"` on the source to accept it, and read `source.last_report`.
 - Meeting dates and contract months come and go, so one that is absent on a date is not reported.
 
 See [incomplete market data](guide.md#incomplete-market-data) for the report.
 
 ## Updating the quotes
 
-The table is read once, when you create the source. `market.refresh()` and `book.refresh_market_data(day)` read a CSV file again. For a DataFrame, create a new `TableSource`.
+The table is read once, when you create the source. `market.refresh()` and `book.refresh_market_data(day)` read a CSV file again, with the same `date=` if you gave one. For a DataFrame, create a new `TableSource`.
 
 A pickled source carries its quotes with it. Check that you are allowed to copy them before sending one to another machine.
 

@@ -160,6 +160,42 @@ def test_a_bond_is_valued_to_its_quote(form):
     assert 98.5 < value < 101, "the clean quote plus accrued"
 
 
+def undated(table):
+    return [{name: value for name, value in row.items() if name != "date"} for row in table]
+
+
+@pytest.mark.parametrize("date", [DAY, "2026-09-25", datetime.datetime(2026, 9, 25, 17, 0)])
+def test_one_date_may_be_given_for_every_quote(form, date):
+    source = TableSource(form(undated(rows())), date=date)
+    assert npv(source) == npv(TableSource(pd.DataFrame(rows())))
+    with pytest.raises(hlx.SnapshotError):
+        npv(source, D(2026, 9, 28))
+
+
+def test_a_table_with_no_date_at_all_is_refused(form):
+    with pytest.raises(TableError, match=r"USD-SOFR-OIS:1Y has no date.*TableSource\(table, date="):
+        TableSource(form(undated(rows())))
+
+
+def test_the_date_given_fills_only_the_rows_without_one(form):
+    fixing = {"key": "USD-SOFR", "date": BEFORE, "value": 4.31, "scale": 0.01}
+    table = [{**row, "date": None} for row in rows()] + [fixing]
+    source = TableSource(form(table), date=DAY)
+    fetch(source, [("discount", "USD"), ("fixing", "USD-SOFR@2026-09-24")])
+    assert source.last_report.issues == ()
+
+
+def test_a_date_that_is_not_one_is_refused():
+    with pytest.raises(TableError, match="the date is 'today', not a date"):
+        TableSource(pd.DataFrame(undated(rows())), date="today")
+
+
+def test_a_refresh_keeps_the_date_given(tmp_path):
+    path = as_csv(undated(rows()), tmp_path / "quotes.csv")
+    market = hlx.MarketContext(DAY).with_data_source(TableSource(path, date=DAY))
+    market.fetch([("discount", "USD")]).refresh()
+
+
 # --- gaps ---------------------------------------------------------------------
 
 
@@ -278,7 +314,7 @@ def test_missing_values_of_each_library_are_missing():
         ({"value": "n/a"}, "the value is 'n/a', not a number"),
         ({"value": float("inf")}, "the value is infinite"),
         ({"date": "25/09/2026"}, "the date is '25/09/2026', not a date"),
-        ({"date": None}, "the date is None"),
+        ({"date": None}, "USD-SOFR-OIS:5Y has no date; add a date column, or give one"),
         ({"key": None}, "the key is None"),
         ({"key": "USD-SOFR-OSI:5Y"}, "USD-SOFR-OSI is not a template"),
         ({"key": "USD-SOFR-OIS:1Y"}, "USD-SOFR-OIS:1Y already has a row on 2026-09-25"),
@@ -323,7 +359,7 @@ def test_the_documented_example_and_csv_price_alike(capsys, tmp_path):
     (sample,) = re.findall(r"```csv\n(.*?)```", DOC, re.S)
     path = tmp_path / "quotes.csv"
     path.write_text(sample)
-    assert npv(TableSource(path)) == pytest.approx(printed)
+    assert npv(TableSource(path, date=DAY)) == pytest.approx(printed)
     hlx.set_data_source(None)
 
 

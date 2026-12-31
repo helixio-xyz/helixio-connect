@@ -1,7 +1,7 @@
 """`TableSource`: a helixio data source answered from a table of your own quotes.
 
 The table is a CSV file, a pandas DataFrame or a polars DataFrame, with one
-quote to a row: `key`, `date` and `value`, and optionally `scale`. A key is
+quote to a row: `key` and `value`, and optionally `date` and `scale`. A key is
 helixio's own name for the quote, so there is no mapping. `docs/table.md`
 describes the keys and their units.
 
@@ -34,9 +34,9 @@ from .completeness import INCOMPLETE, FetchReport, Incomplete, IncompleteMarketD
 
 log = logging.getLogger(__name__)
 
-#: The columns a table must have, and the one it may. Any other is ignored.
-_REQUIRED = ("key", "date", "value")
-_OPTIONAL = ("scale",)
+#: The columns a table must have, and those it may. Any other is ignored.
+_REQUIRED = ("key", "value")
+_OPTIONAL = ("date", "scale")
 
 #: One key's values by date; `None` where the table has a row and no value.
 _Prints = dict[datetime.date, float | None]
@@ -50,8 +50,12 @@ class TableSource:
     """A helixio data source that answers from a table of quotes.
 
     `table` is the path of a CSV file, a pandas DataFrame or a polars
-    DataFrame, with the columns `key`, `date` and `value`. Where it has a
+    DataFrame, with the columns `key` and `value`. Where it has a
     `scale` column, each value is multiplied by it: 0.01 for a rate in percent.
+
+    `date` is the day the quotes were observed, for a table with no `date`
+    column. Where there is one, `date` fills its empty cells. A row with a date
+    from neither is refused, so a quote of an unknown day is never used.
 
     The table is read when the source is built, and a DataFrame changed
     afterwards does not change the source. A refresh reads a CSV file again.
@@ -61,16 +65,23 @@ class TableSource:
     is missing from `last_report`.
     """
 
-    def __init__(self, table: Any, *, incomplete: Incomplete = "raise") -> None:
+    def __init__(
+        self,
+        table: Any,
+        *,
+        date: datetime.date | str | None = None,
+        incomplete: Incomplete = "raise",
+    ) -> None:
         if incomplete not in INCOMPLETE:
             raise ValueError(f"incomplete must be one of {INCOMPLETE}, not {incomplete!r}")
         self.incomplete = incomplete
+        self.date = None if date is None else _date(date, "TableSource")
         self.path = os.fspath(table) if isinstance(table, (str, os.PathLike)) else None
         self._last_report: FetchReport | None = None
         self._fill(_csv_rows(self.path) if self.path is not None else _frame_rows(table))
 
     def _fill(self, rows: Iterable[_Raw]) -> None:
-        quotes, strips = _quotes(rows)
+        quotes, strips = _quotes(rows, self.date)
         self._quotes: dict[str, _Prints] = quotes
         #: The locators the table holds of each template, on any date.
         self._strips: dict[str, list[str]] = strips
@@ -266,7 +277,7 @@ class TableSource:
         log.warning("%s %s; it is left out", key, why)
 
 
-#: A row as read: where it is, then its key, date, value and scale.
+#: A row as read: where it is, then its key, value, date and scale.
 _Raw = tuple[str, Any, Any, Any, Any]
 
 
@@ -320,9 +331,9 @@ def _frame_rows(table: Any) -> Iterator[_Raw]:
     names = [str(name) for name in table.columns]
     _check_columns(names, "the DataFrame")
     size = len(table)
-    scale = column("scale") if "scale" in names else [None] * size
+    optional = (column(name) if name in names else [None] * size for name in _OPTIONAL)
     where = (f"the DataFrame, row {n}" for n in range(size))
-    yield from zip(where, *(column(name) for name in _REQUIRED), scale, strict=True)
+    yield from zip(where, *(column(name) for name in _REQUIRED), *optional, strict=True)
 
 
 def _check_columns(columns: Iterable[str], where: str) -> None:
@@ -338,15 +349,22 @@ def _check_columns(columns: Iterable[str], where: str) -> None:
             raise TableError(f"{where} has more than one {name!r} column")
 
 
-def _quotes(rows: Iterable[_Raw]) -> tuple[dict[str, _Prints], dict[str, list[str]]]:
+def _quotes(
+    rows: Iterable[_Raw], observed: datetime.date | None
+) -> tuple[dict[str, _Prints], dict[str, list[str]]]:
     """Every key's values by date, and the locators held of each template."""
     quotes: dict[str, _Prints] = {}
     strips: dict[str, list[str]] = {}
-    for where, raw_key, raw_date, raw_value, raw_scale in rows:
+    for where, raw_key, raw_value, raw_date, raw_scale in rows:
         if not isinstance(raw_key, str) or not raw_key.strip():
             raise TableError(f"{where}: the key is {raw_key!r}, not text")
         key = raw_key.strip()
-        date = _date(raw_date, where)
+        date = observed if raw_date is None else _date(raw_date, where)
+        if date is None:
+            raise TableError(
+                f"{where}: {key} has no date; add a date column, or give one date for every "
+                f'quote, as in TableSource(table, date="2026-09-25")'
+            )
         value, scale = _number(raw_value, "value", where), _number(raw_scale, "scale", where)
         prints = quotes.get(key)
         if prints is None:
