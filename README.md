@@ -24,6 +24,10 @@ Price the same forward-starting swap as in the [Helixio quickstart](https://gith
 
 > Use Helixio Connect with synthetic data and seed 42. As of 25 September 2026, price a 2Y2Y USD SOFR swap receiving 4.8% fixed on $100 million. Show the NPV and which market data requests were answered.
 
+The assistant writes and runs Python like the script below, then answers from its output, for example:
+
+> The NPV is USD 3,940,322.97. Connect answered all four market data requests: SOFR deposits, three-month SOFR futures, meeting-date OIS and SOFR swaps. The quotes are synthetic.
+
 ### Python
 
 ```python
@@ -42,7 +46,7 @@ print(book.npv(as_of=day))
 print(book.last_fetch().to_rows())
 ```
 
-With Helixio 0.2.0, the NPV is USD 3,940,322.97. All four requests show `answered`. The NPV differs from Helixio’s example because Connect generates a full set of synthetic quotes in place of the six hand-picked rates. Synthetic futures have a convexity adjustment of zero.
+With Helixio 0.3.0, the NPV is USD 3,940,322.97. All four requests show `answered`. The NPV differs from Helixio’s example because Connect generates a full set of synthetic quotes in place of the six hand-picked rates. Synthetic futures have a convexity adjustment of zero.
 
 ## Market data sources
 
